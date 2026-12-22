@@ -5,5 +5,5 @@
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
 
-https://festivaldeadlines.spiritapes.workers.dev/*
+https://:copy.spiritapes.workers.dev/*
   X-Robots-Tag: noindex

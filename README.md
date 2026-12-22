@@ -31,10 +31,11 @@ Micah's account) builds every commit to `main`: `npm run build`, then `npx wrang
 `wrangler.jsonc` says what is served and `public/_headers` its headers.
 `.github/workflows/new-feed.yml` commits the feed's fingerprint when the feed changes, which is what
 rebuilds the site each day. https://festivaldeadlines.spiritapes.workers.dev is the same site,
-hidden from search engines.
+hidden from search engines, and a commit pushed to any other branch gets a preview copy of its own.
 
 Set in Cloudflare's dashboard, not in this repo:
 
+- Builds use the account's "snakeoilsong build token", shared with that site: deleting it stops both.
 - A Workers route, `festivaldeadlines.com/*`, sends the domain to the Worker. The domain's web DNS
   records still name GitHub Pages, which is off; they only have to exist and be proxied for the
   route to answer. The MX and TXT records are the hello@ email's.
