@@ -81,11 +81,13 @@ export default function MonthWheel({ stops, over, pastOpen, openPast }: {
     const settled = new ResizeObserver(resized);
     settled.observe(over.el.current!.parentElement!);
     addEventListener('resize', resized);
-    return () => { cancelAnimationFrame(frame); stop(); settled.disconnect();
+    return () => { cancelAnimationFrame(frame); settled.disconnect();
       removeEventListener('scroll', scrolled); removeEventListener('resize', resized);
       removeEventListener('wheel', stop); removeEventListener('touchstart', stop); removeEventListener('keydown', stop, true);
     };
   }, [follow, over]);
+  // Opening the past redoes the above mid-glide; only the wheel going away ends the glide itself.
+  useEffect(() => () => cancelAnimationFrame(gliding.current), []);
 
   const land = (i: number) => {
     const s = stops[i];
@@ -108,7 +110,8 @@ export default function MonthWheel({ stops, over, pastOpen, openPast }: {
       y = Math.abs(to - y) < 1 ? to : y + (to - y) * ease;
       scrollTo({ top: y, behavior: 'instant' });
       close = y === to ? close + 1 : 0;
-      gliding.current = close < 3 ? requestAnimationFrame(glide) : 0;
+      // Rows arrived among go on settling for a moment, so the landing is held a little.
+      gliding.current = close < 15 ? requestAnimationFrame(glide) : 0;
     };
     gliding.current = requestAnimationFrame(glide);
   };

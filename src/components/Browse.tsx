@@ -1,7 +1,7 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
-  CATEGORIES, PAST_DAYS, byDeadline, byEvent, dayShort, daysLeft, deck, detail, isFiltering,
-  localToday, matches, monthTitle, noFilters, place, rowFee, runs, shorthand, summary, undatedText, urgency, wheelMonths,
+  CATEGORIES, PAST_DAYS, byDeadline, byEvent, dayShort, daysLeft, deck, detail, isFiltering, lane,
+  localToday, matches, monthTitle, noFilters, place, rowFee, runs, shorthand, summary, undatedText, wheelMonths,
   type Day, type Entry, type Feed, type Festival, type Filters, type Place,
 } from '../lib/rules';
 import Logo from './Logo';
@@ -13,7 +13,7 @@ const VIEWS: [View, string][] = [['deadlines', 'Deadlines'], ['dates', 'Festival
 const CATEGORY_NAMES: Record<string, string> = {
   short: 'Shorts', feature: 'Features', documentary: 'Documentaries', experimental: 'Experimental',
 };
-const LISTS = [['onlyMovieMaker', 'Top 50'], ['onlyAcademy', 'Academy qualifying'], ['onlyBafta', 'BAFTA qualifying']] as const;
+const LISTS = [['onlyMovieMaker', 'Top 50'], ['onlyAcademy', 'Academy'], ['onlyBafta', 'BAFTA']] as const;
 
 // What's chosen is kept after the # in the address, so Back and a copied link restore it. A
 // browser never sends that part to a server.
@@ -179,7 +179,7 @@ function Chips({ filters, change }: { filters: Filters; change: (f: Partial<Filt
 }
 
 function Chip({ on, set, children }: { on: boolean; set: () => void; children: ReactNode }) {
-  return <button className="chip" aria-pressed={on} onClick={set}>{children}</button>;
+  return <button className="pick" aria-pressed={on} onClick={set}>{children}</button>;
 }
 
 function Nothing({ children }: { children: ReactNode }) {
@@ -196,10 +196,10 @@ function Name({ f }: { f: Festival }) {
   );
 }
 
-function Row({ f, tone, children, side }: { f: Festival; tone?: string; children: ReactNode; side?: ReactNode }) {
+function Row({ f, tone = 'later', children, side }: { f: Festival; tone?: string; children: ReactNode; side?: ReactNode }) {
   return (
-    <li>
-      <a className={`row ${tone ?? ''}`} href={`/festivals/${f.id}/`}>
+    <li className={tone}>
+      <a className="row" href={`/festivals/${f.id}/`}>
         <Logo festival={f} />
         <span className="what"><Name f={f} /><small>{children}</small></span>
         {side && <span className="side">{side}</span>}
@@ -209,11 +209,11 @@ function Row({ f, tone, children, side }: { f: Festival; tone?: string; children
   );
 }
 
-/** The day it closes, in its urgency's colour, then which Deadline and whose Categories. */
+/** The day it closes, in its lane's colour, then which Deadline and whose Categories. */
 function EntryRow({ e }: { e: Entry }) {
   const fee = rowFee(e), where = place(e.festival);
   return (
-    <Row f={e.festival} tone={urgency(e.daysLeft)} side={<><b>{daysLeft(e.daysLeft)}</b>{fee && <small>{fee}</small>}</>}>
+    <Row f={e.festival} tone={lane(e.daysLeft)} side={<><b>{daysLeft(e.daysLeft).replace('in ', '')}</b>{fee && <small>{fee}</small>}</>}>
       <b className="when">{dayShort(e.closes)}</b> · {detail(e.festival, e.tiers, e.categories, 2)}
       {where && <span className="wide"> · {where}</span>}
     </Row>

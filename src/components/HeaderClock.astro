@@ -1,26 +1,31 @@
 ---
-// The 3D clock in the home page's header. Its red button opens About us: the button goes
+// The 3D clock in the header, large on the home page. Its red button opens About us: the button goes
 // down, the clock shakes, and the page follows. Without scripts it is an ordinary link.
+import { Image } from 'astro:assets';
 import up from '../assets/clock-up.webp';
 import half from '../assets/clock-half.webp';
 import down from '../assets/clock-down.webp';
+const { small = false } = Astro.props as { small?: boolean };
+const width = small ? 240 : 800;
 ---
-<div class="ring">
-  <img class="up" src={up.src} alt="" width={up.width} height={up.height}>
-  <img class="half" src={half.src} alt="" width={half.width} height={half.height}>
-  <img class="down" src={down.src} alt="" width={down.width} height={down.height}>
+<div class:list={["ring", { small }]}>
+  <Image class="up" src={up} alt="" width={width} loading="eager" />
+  <Image class="half" src={half} alt="" width={width} loading="eager" />
+  <Image class="down" src={down} alt="" width={width} loading="eager" />
   <a href="/about/" aria-label="About us" title="About us"></a>
 </div>
 <style>
   .ring { position: relative; width: 100%; aspect-ratio: 1096 / 851; align-self: center; isolation: isolate }
-  /* A pool of indigo light behind the clock, and the laurels' tips sinking into the page. */
-  .ring::before { content: ''; position: absolute; inset: -12% -14% 4%; z-index: -1; background: radial-gradient(closest-side, #4a4d9a70, #4a4d9a00) }
+  /* On a dark page, a pool of indigo light behind the clock; and the laurels' tips sinking into the page. */
+  .ring::before { content: ''; position: absolute; inset: -12% -14% 4%; z-index: -1; background: radial-gradient(closest-side, light-dark(#fff0, #4a4d9a70), light-dark(#fff0, #4a4d9a00)) }
   img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; mask: linear-gradient(#000 72%, #0003 100%) }
   .up, .ring[data-at=half] .half, .ring[data-at=down] .down { opacity: 1 }
   .ring[data-at=half] .up, .ring[data-at=down] .up { opacity: 0 }
   a { position: absolute; left: 36%; top: 0; width: 29%; height: 15%; border-radius: 16px; touch-action: manipulation }
   @media (hover: hover) { .ring:has(a:hover) .up { filter: brightness(1.08) } }
-  @media (max-width: 720px) { a { inset: 0; width: auto; height: auto } } /* the button alone is too small for a thumb */
+  /* Where the button alone is too small to hit, the whole clock is the button. */
+  .small a { inset: 0; width: auto; height: auto; border-radius: 12px } .small img { mask: none }
+  @media (max-width: 720px) { a { inset: 0; width: auto; height: auto } }
   @media (prefers-reduced-motion: no-preference) { .ring.shake { animation: shake .42s ease-out } }
   @keyframes shake {
     0%, 100% { transform: none } 12% { transform: translateY(5px) rotate(-1.4deg) } 28% { transform: translateY(3px) rotate(1.2deg) }

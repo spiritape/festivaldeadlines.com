@@ -3,7 +3,7 @@ import Page from '../../layouts/Page.astro';
 import white from '../../data/white-logos.json';
 import { loadFeed } from '../../lib/feed';
 import {
-  academySummary, closes, dayFull, daysBetween, daysLeft, detail, editionTitle, fee, initials, money, place, portalName, runs, undatedText, urgency,
+  academySummary, closes, dayFull, daysBetween, daysLeft, detail, editionTitle, fee, initials, lane, money, place, portalName, runs, undatedText,
   type Deadline, type Feed, type Festival,
 } from '../../lib/rules';
 
@@ -75,7 +75,6 @@ const ld = show?.runs!.precision === 'day' && !show.runs!.approximate && where &
   <article class="festival">
     <header class="hero">
       <div>
-        <p class="back"><a href="/">All festivals</a></p>
         <h1>{f.name}</h1>
         {where && <p>{where}</p>}
       </div>
@@ -92,9 +91,10 @@ const ld = show?.runs!.precision === 'day' && !show.runs!.approximate && where &
                 const d = g[0], n = daysBetween(today, d.closes.to), exact = d.closes.precision === 'day';
                 const lines = previous.length || g.length === 1 ? [] : g;
                 return (
-                  <li class={urgency(n)} data-closes={d.closes.to} data-exact={exact ? '' : undefined}>
-                    <div><b>{tierName(d)}</b><b class="left">{exact ? daysLeft(n) : n < 0 ? 'Closed' : ''}</b></div>
-                    <div><span>{closes(d.closes)}</span><span>{lines.length ? '' : range(g)}</span></div>
+                  <li data-closes={d.closes.to} data-exact={exact ? '' : undefined}>
+                    <b class:list={['chip', lane(n)]}>{exact ? daysLeft(n) : n < 0 ? 'Closed' : 'Open'}</b>
+                    <div><b>{closes(d.closes)}</b><b>{lines.length ? '' : range(g)}</b></div>
+                    <div><span>{tierName(d)}</span></div>
                     {!lines.length && !previous.length && <small>{[detail(f, [], d.categories).replace('By invitation · ', ''), d.note].filter(Boolean).join('. ')}</small>}
                     {lines.map((x) => <div class="fee"><small>{x.note?.replace(/^[^:]*\bdeadline\s*:\s*/i, '') || detail(f, [], x.categories)}</small><small>{fee(x)}</small></div>)}
                   </li>
@@ -127,7 +127,7 @@ const ld = show?.runs!.precision === 'day' && !show.runs!.approximate && where &
 </Page>
 <script>
   // Built once a day; the day counts follow the visitor's own today.
-  import { daysBetween, daysLeft, localToday, urgency } from '../../lib/rules';
+  import { daysBetween, daysLeft, lane, localToday } from '../../lib/rules';
   const today = localToday();
   // The logo shows once it has loaded; until then, or if the site refuses it, the initials do.
   const img = document.querySelector<HTMLImageElement>('.hero .logo img');
@@ -135,7 +135,8 @@ const ld = show?.runs!.precision === 'day' && !show.runs!.approximate && where &
   if (img?.complete) shown(); else img?.addEventListener('load', shown);
   for (const li of document.querySelectorAll<HTMLElement>('[data-closes]')) {
     const n = daysBetween(today, li.dataset.closes!);
-    li.className = urgency(n);
-    li.querySelector('.left')!.textContent = 'exact' in li.dataset ? daysLeft(n) : n < 0 ? 'Closed' : '';
+    const chip = li.querySelector('.chip')!;
+    chip.className = 'chip ' + lane(n);
+    chip.textContent = 'exact' in li.dataset ? daysLeft(n) : n < 0 ? 'Closed' : 'Open';
   }
 </script>

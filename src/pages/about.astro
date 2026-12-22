@@ -1,5 +1,6 @@
 ---
 import Page from '../layouts/Page.astro';
+import { Image } from 'astro:assets';
 import clock from '../assets/clock-down.webp';
 import { loadFeed } from '../lib/feed';
 const { festivals } = await loadFeed();
@@ -23,7 +24,7 @@ const features: [string, boolean][] = [
       <p class="tagline">The only list of festivals you actually need, and how it’s made.</p>
       <p>Festival Deadlines is a calendar of film festivals and the dates you have to submit by, kept short enough to be useful.</p>
     </div>
-    <img src={clock.src} alt="" width={clock.width} height={clock.height}>
+    <Image src={clock} alt="" width={640} />
   </div>
   <div class="about">
     <ul class="figures">{figures.map(([n, what]) => <li><b>{n}</b>{what}</li>)}</ul>
@@ -46,16 +47,16 @@ const features: [string, boolean][] = [
   </div>
 </Page>
 <style>
-  .hero { grid-template-columns: minmax(0, 1fr) clamp(130px, 32vw, 340px) }
-  .hero img { width: 100%; height: auto; align-self: center; padding-bottom: 24px }
-  .about { padding: 12px var(--wide) 72px }
-  .about p { max-width: 64ch; margin: 12px 0 0 } .about h2 { font-size: clamp(30px, 4vw, 40px); font-weight: 800; margin-top: 52px }
-  .figures { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px 28px; margin: 0; padding: 22px 24px; border-radius: 18px; background: var(--card); color: var(--dim); line-height: 1.35 }
-  .figures b { display: block; font: 800 52px/1.1 'Sofia Sans Condensed Variable', 'Arial Narrow', sans-serif; color: var(--gold) }
-  table { width: 100%; margin-top: 24px; border-spacing: 0; background: var(--card); border-radius: 18px; padding: 4px 18px }
-  th, td { padding: 13px 4px; border-top: 1px solid var(--line); font-weight: 500 } thead th { border: 0; font-weight: 600 }
+  .hero { grid-template-columns: minmax(0, 1fr) clamp(130px, 30vw, 320px) }
+  .hero img { width: 100%; height: auto; align-self: end; margin-bottom: 16px }
+  .about { padding: 0 var(--wide) 72px }
+  .about p { max-width: 66ch; margin: 12px 0 0 } .about h2 { font-size: clamp(26px, 3.4vw, 34px); margin-top: 48px }
+  .figures { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px 28px; margin: 0; padding: 26px 0; border-bottom: 1px solid var(--bar); color: var(--dim); line-height: 1.35 }
+  .figures b { display: block; font-size: 46px; line-height: 1.1; letter-spacing: -.03em; color: var(--hot); font-variant-numeric: tabular-nums }
+  table { width: 100%; margin-top: 24px; border-spacing: 0 }
+  th, td { padding: 11px 4px; border-top: 1px solid var(--line); font-weight: 500 } thead th { border: 0; border-bottom: 1px solid var(--bar); font-weight: 650 }
   th:first-child { text-align: left } td, thead th + th { text-align: center; width: 20% }
-  .yes { color: var(--gold); font-weight: 600 } .no { color: var(--dim) }
-  .back { display: inline-flex; align-items: center; min-height: 48px; margin-top: 20px; padding: 0 22px; border-radius: 24px; background: var(--gold); color: var(--on-gold); font-weight: 600; text-decoration: none }
-  @media (max-width: 720px) { .figures { grid-template-columns: repeat(2, minmax(0, 1fr)) } .hero .tagline { font-size: 20px } th, td { font-size: 15px } }
+  .yes { color: var(--hot); font-weight: 650 } .no { color: var(--dim) }
+  .back { display: inline-flex; align-items: center; min-height: 48px; margin-top: 20px; padding: 0 22px; border-radius: 7px; background: var(--go); color: #fff; font-weight: 650; text-decoration: none }
+  @media (max-width: 720px) { .figures { grid-template-columns: repeat(2, minmax(0, 1fr)) } th, td { font-size: 15px } }
 </style>
