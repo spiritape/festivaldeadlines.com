@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type RefObject } from 'react';
 
 // The iPhone app's month wheel (MonthWheel.swift): the months on a ribbon under a fixed needle.
-// Drag it anywhere and the list follows; scroll the list and the ribbon turns.
+// Drag it anywhere and the list follows; scroll the list and the ribbon turns. As in the app, turning
+// it moves only the list: everything over the list stays where it is, and leaves when the reader scrolls.
 
 /** `n` rows are listed under a stop; with none, it is greyed and passed over. */
 export type Stop = { id: string; title: string; n: number; kind?: 'past' | 'none' };
@@ -26,48 +27,90 @@ function marks(ids: string[], bar: number): number[] {
   return ys.map((y, i) => (i < k ? y : from + ((end - from) * (i - k + 1)) / (ys.length - k)));
 }
 
-export default function MonthWheel({ stops, head, pastOpen, openPast }: {
-  stops: Stop[]; head: RefObject<HTMLElement | null>; pastOpen: boolean; openPast: () => void;
+/** What stays over the list: the whole top of the page, `up` pixels of which may scroll out of sight.
+    Usually that is all but the search and the wheel, its last child. */
+export type Over = { el: RefObject<HTMLDivElement | null>; up: RefObject<number> };
+const most = (o: Over) => (o.el.current!.lastElementChild as HTMLElement).offsetTop;
+/** How far down the screen the list starts, once scrolled under what's over it. */
+export const bar = (o: Over) => o.el.current!.offsetHeight - Math.min(o.up.current, most(o));
+function setUp(o: Over, up: number) {
+  o.up.current = up >= most(o) ? Infinity : Math.max(0, up);
+  o.el.current!.style.setProperty('--up', `${-Math.min(o.up.current, most(o))}px`);
+}
+const ROOM = 200; // the least of the list to leave in sight below
+
+export default function MonthWheel({ stops, over, pastOpen, openPast }: {
+  stops: Stop[]; over: Over; pastOpen: boolean; openPast: () => void;
 }) {
   const first = Math.max(0, stops.findIndex((s) => s.kind !== 'past' && s.n > 0));
   const [resting, rest] = useState(first);
   const [carried, carry] = useState<number | null>(null); // how far the finger has the ribbon from rest
   const drag = useRef<{ x: number; from: number; moved: boolean; last: number; at: number; speed: number; shown: number } | null>(null);
-  const landing = useRef(0);
+  const gliding = useRef(0);
   const at = Math.min(resting, stops.length - 1);
 
-  const bar = () => head.current?.offsetHeight ?? 0;
   const follow = useCallback(() => {
-    if (drag.current) return;
+    if (drag.current || gliding.current) return;
     // The past stays folded away above this month until it is asked for.
     const listed = stops.map((s, i) => [s, i] as const).filter(([s]) => s.n > 0 && (s.kind !== 'past' || pastOpen));
     if (!listed.length) return;
-    const ys = marks(listed.map(([s]) => s.id), bar());
+    const ys = marks(listed.map(([s]) => s.id), bar(over));
     rest(listed[Math.max(0, ys.findLastIndex((y) => y <= scrollY + 2))][1]);
-  }, [stops, pastOpen]);
+  }, [stops, pastOpen, over]);
   useEffect(() => {
-    let frame = 0;
+    let frame = 0, last = scrollY;
     const soon = () => { frame ||= requestAnimationFrame(() => { frame = 0; follow(); }); };
-    soon();
-    addEventListener('scroll', soon, { passive: true });
+    const scrolled = () => {
+      const down = scrollY - last; last = scrollY;
+      if (!gliding.current) {
+        // Back where the page would have it anyway; or leaving as the reader scrolls on.
+        if (scrollY <= over.up.current) setUp(over, Infinity);
+        else if (down > 0) setUp(over, over.up.current + down);
+      }
+      soon();
+    };
+    const stop = () => { cancelAnimationFrame(gliding.current); gliding.current = 0; };
+    const resized = () => { setUp(over, over.up.current); soon(); };
+    resized();
+    addEventListener('scroll', scrolled, { passive: true });
+    // The reader's own hand on the page ends a glide.
+    addEventListener('wheel', stop, { passive: true });
+    addEventListener('touchstart', stop, { passive: true });
+    addEventListener('keydown', stop, true);
     // The list's height settles as its rows come on screen, moving the months under a still page.
-    const settled = new ResizeObserver(soon);
-    settled.observe(head.current!.parentElement!);
-    addEventListener('resize', soon);
-    return () => { cancelAnimationFrame(frame); settled.disconnect(); removeEventListener('scroll', soon); removeEventListener('resize', soon); };
-  }, [follow, head]);
+    const settled = new ResizeObserver(resized);
+    settled.observe(over.el.current!.parentElement!);
+    addEventListener('resize', resized);
+    return () => { cancelAnimationFrame(frame); stop(); settled.disconnect();
+      removeEventListener('scroll', scrolled); removeEventListener('resize', resized);
+      removeEventListener('wheel', stop); removeEventListener('touchstart', stop); removeEventListener('keydown', stop, true);
+    };
+  }, [follow, over]);
 
   const land = (i: number) => {
     const s = stops[i];
     if (s.kind === 'past') openPast();
-    const go = () => {
-      const ids = stops.filter((x) => x.n > 0).map((x) => x.id);
-      scrollTo({ top: Math.ceil(marks(ids, bar())[ids.indexOf(s.id)]), behavior: 'instant' });
+    cancelAnimationFrame(gliding.current);
+    // Hold what's over the list where it is on screen, unless that leaves the list no room.
+    const o = over.el.current!;
+    setUp(over, Math.min(scrollY, over.up.current));
+    const want = Math.max(Math.min(over.up.current, most(over)), Math.min(most(over), o.offsetHeight - (innerHeight - ROOM)));
+    const ids = stops.filter((x) => x.n > 0).map((x) => x.id), k = ids.indexOf(s.id);
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let before = performance.now(), y = scrollY, close = 0;
+    // The mark is measured anew each frame: rows take their real height only once on screen.
+    const glide = (now: number) => {
+      const ease = still ? 1 : 1 - Math.exp(-Math.max(0, now - before) / 80);
+      before = now;
+      const up = Math.min(over.up.current, most(over));
+      setUp(over, Math.abs(want - up) < 1 ? want : up + (want - up) * ease);
+      const to = Math.ceil(marks(ids, bar(over))[k]);
+      y = Math.abs(to - y) < 1 ? to : y + (to - y) * ease;
+      scrollTo({ top: y, behavior: 'instant' });
+      close = y === to ? close + 1 : 0;
+      gliding.current = close < 3 ? requestAnimationFrame(glide) : 0;
     };
-    go();
-    // Rows take their real height only once on screen, which can move the mark: land on it again.
-    cancelAnimationFrame(landing.current);
-    landing.current = requestAnimationFrame(() => { go(); landing.current = requestAnimationFrame(go); });
+    gliding.current = requestAnimationFrame(glide);
   };
   /** The nearest month with something listed, looking the way the reader was heading first. */
   const filled = (want: number, heading: number): number | undefined => {

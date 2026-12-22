@@ -40,7 +40,9 @@ button { cursor: pointer } button:disabled { cursor: default }
 .summary b { font-weight: 600; color: var(--ink); white-space: nowrap }
 .summary button { border: 0; background: none; padding: 6px 0; font-weight: 600; color: var(--gold) }
 
-.head { position: sticky; top: 0; z-index: 2; background: var(--bg); border-bottom: 1px solid var(--line); padding: 10px var(--wide) 8px; display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 20px; align-items: center }
+/* All of this stays over the list; how much of it may scroll away is MonthWheel's to say. */
+.over { position: sticky; top: var(--up, -9999px); z-index: 2; background: var(--bg) }
+.head { background: var(--bg); border-bottom: 1px solid var(--line); padding: 10px var(--wide) 8px; display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 20px; align-items: center }
 .find { display: flex; gap: 8px }
 .search { flex: 1; display: flex; align-items: center; gap: 8px; padding-inline: 14px; background: var(--card); border: 1px solid var(--line); border-radius: 22px }
 .search:focus-within { outline: 3px solid var(--gold); outline-offset: 1px }

@@ -5,7 +5,7 @@ import {
   type Day, type Entry, type Feed, type Festival, type Filters, type Place,
 } from '../lib/rules';
 import Logo from './Logo';
-import MonthWheel, { type Stop } from './MonthWheel';
+import MonthWheel, { bar, type Over, type Stop } from './MonthWheel';
 
 // Laid out as the iPhone app is: one year in two orders, the month wheel, the same rows and filters.
 type View = 'deadlines' | 'dates';
@@ -43,7 +43,8 @@ function fromHash(hash: string): [View, Filters] {
   ];
 }
 
-export default function Browse({ feed }: { feed: Feed }) {
+/** `children` is the page's own heading, which stays over the list with the wheel. */
+export default function Browse({ feed, children }: { feed: Feed; children?: ReactNode }) {
   // The page is built with the feed's day; the visitor's own today takes over once it loads.
   const [today, setToday] = useState<Day>(feed.generated_on);
   const [view, setView] = useState<View>('deadlines');
@@ -89,45 +90,49 @@ export default function Browse({ feed }: { feed: Feed }) {
 
   // What was asked for shows from its start, not from wherever the last list was scrolled to.
   const page = useRef<HTMLDivElement>(null);
-  const head = useRef<HTMLDivElement>(null);
+  const el = useRef<HTMLDivElement>(null), up = useRef(Infinity);
+  const over = useMemo((): Over => ({ el, up }), []);
   const sheet = useRef<HTMLDialogElement>(null);
   const first = useRef(true);
   useEffect(() => {
     if (first.current) { first.current = false; return; }
-    const top = page.current!.getBoundingClientRect().top + scrollY - head.current!.offsetHeight;
+    const top = page.current!.getBoundingClientRect().top + scrollY - bar(over);
     if (scrollY > top) scrollTo({ top, behavior: 'instant' });
-  }, [wanted, view]);
+  }, [wanted, view, over]);
 
   const chips = <Chips filters={filters} change={change} />;
   const showing = <>{summary(filters)} <b>{count === 1 ? '1 festival' : `${count} festivals`}</b></>;
   return (
     <div className="browse">
-      <div className="tools">
-        <div className="views" role="group" aria-label="Show">
-          {VIEWS.map(([v, name]) => <button key={v} aria-pressed={view === v} onClick={() => setView(v)}>{name}</button>)}
+      <div className="over" ref={el}>
+        {children}
+        <div className="tools">
+          <div className="views" role="group" aria-label="Show">
+            {VIEWS.map(([v, name]) => <button key={v} aria-pressed={view === v} onClick={() => setView(v)}>{name}</button>)}
+          </div>
+          {chips}
+          <p className="summary" role="status">
+            <span>{showing}</span>
+            {isFiltering(filters) && <button onClick={() => setFilters(noFilters)}>Show all</button>}
+          </p>
         </div>
-        {chips}
-        <p className="summary" role="status">
-          <span>{showing}</span>
-          {isFiltering(filters) && <button onClick={() => setFilters(noFilters)}>Show all</button>}
-        </p>
-      </div>
-
-      <div className="head" ref={head}>
-        <div className="find">
-          <label className="search">
-            <span className="hide">Search festivals by name or place</span>
-            <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" /><path d="m13 13 4.5 4.5" /></svg>
-            <input id="search" type="search" placeholder="Search festivals" autoComplete="off" enterKeyHint="search"
-              value={filters.search} onChange={(e) => change({ search: e.target.value })}
-              onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }} />
-          </label>
-          <button className={isFiltering({ ...filters, search: '' }) ? 'adjust on' : 'adjust'} aria-label="Filters" onClick={() => sheet.current?.showModal()}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h9m6 0h3M3 17h3m6 0h9" /><circle cx="15" cy="7" r="3" /><circle cx="9" cy="17" r="3" /></svg>
-          </button>
+  
+        <div className="head">
+          <div className="find">
+            <label className="search">
+              <span className="hide">Search festivals by name or place</span>
+              <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" /><path d="m13 13 4.5 4.5" /></svg>
+              <input id="search" type="search" placeholder="Search festivals" autoComplete="off" enterKeyHint="search"
+                value={filters.search} onChange={(e) => change({ search: e.target.value })}
+                onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }} />
+            </label>
+            <button className={isFiltering({ ...filters, search: '' }) ? 'adjust on' : 'adjust'} aria-label="Filters" onClick={() => sheet.current?.showModal()}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h9m6 0h3M3 17h3m6 0h9" /><circle cx="15" cy="7" r="3" /><circle cx="9" cy="17" r="3" /></svg>
+            </button>
+          </div>
+          {/* A fresh wheel for each order: the two hold different months. */}
+          <MonthWheel key={view} stops={stops} over={over} pastOpen={pastOpen} openPast={() => openPast(true)} />
         </div>
-        {/* A fresh wheel for each order: the two hold different months. */}
-        <MonthWheel key={view} stops={stops} head={head} pastOpen={pastOpen} openPast={() => openPast(true)} />
       </div>
 
       <div ref={page}>
