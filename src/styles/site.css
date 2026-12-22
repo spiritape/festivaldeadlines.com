@@ -3,7 +3,7 @@
 :root {
   color-scheme: light;
   --bg: #fff; --wash: #f1f4f6; --line: #e2e6ea; --bar: #c9d0d6;
-  --ink: #17181f; --dim: #585d6b;
+  --ink: #17181f; --dim: #4a4f5c;
   --hot: #1b57e0; --go: #1b57e0; --on: #e4f0ff; --coral: #e0263f; --dearer: #a34700;
   --now: #ffd43a; --soon: #6fe0cf; --next: #bfe6ff; --later: #f4f8fa; --deep: #2a2c38;
   --side: max(5vw, 16px); --wide: max(var(--side), calc((100vw - 1080px) / 2));
@@ -22,15 +22,16 @@ button { cursor: pointer; border: 0; background: none; padding: 0; text-align: l
 small { font-size: 14px }
 
 /* ---------- The header, on every page */
-.top { background: var(--bg); display: flex; align-items: center; gap: 14px; height: var(--top); padding: 0 18px; position: relative }
+.top { background: var(--bg); display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 14px; height: var(--top); padding: 0 18px; position: relative }
 .brand { display: flex; align-items: center; gap: 9px; flex: none } .brand > div:first-child { width: 56px; flex: none }
-.brand > :last-child { display: flex; align-items: baseline; gap: 14px; text-decoration: none; white-space: nowrap }
-.brand :is(h1, b) { font-size: 21px; font-weight: 800; letter-spacing: -.045em; line-height: 1.1 }
-.brand :is(p, span) { margin: 0; font-size: 14px; color: var(--dim) }
-.top .all { margin-left: auto; font-weight: 600; font-size: 15px; padding-block: 10px; white-space: nowrap } .top > p { margin: 0; font-weight: 700; font-size: 15px; white-space: nowrap }
-.search { flex: 0 1 300px; display: flex; align-items: center; gap: 9px; height: 38px; padding: 0 12px; margin-left: auto; border-radius: 11px; background: var(--wash) } .search ~ .all { margin: 0 }
+.brand > :last-child { text-decoration: none; white-space: nowrap; line-height: 1.2 }
+.brand :is(h1, b) { display: block; font-size: 21px; font-weight: 800; letter-spacing: -.045em; line-height: 1.05 }
+.brand :is(p, span) { display: block; margin: 0; font-size: 13px; color: var(--dim) }
+.top .all { justify-self: start; display: flex; align-items: center; gap: 4px; min-height: 44px; font-weight: 600; font-size: 15px; white-space: nowrap; text-decoration: none }
+.tools { display: flex; align-items: center; justify-content: flex-end; gap: 12px } .tools p { margin: 0; font-weight: 700; font-size: 15px; white-space: nowrap }
+.search { width: 100%; max-width: 300px; display: flex; align-items: center; gap: 9px; height: 38px; padding: 0 12px; border-radius: 11px; background: var(--wash) }
 .search:focus-within { box-shadow: 0 0 0 2px var(--hot) }
-:is(.search, .sift) svg { width: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round }
+:is(.search, .sift, .all) svg { width: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round }
 .search input { flex: 1; height: 38px; border: 0; background: none; outline: 0; font-size: 16px } .search input::placeholder { color: var(--dim); opacity: 1 }
 .search kbd { font: 600 13px/22px 'Onest Variable', sans-serif; width: 22px; text-align: center; border-radius: 5px; background: var(--bg); color: var(--dim) } .search:focus-within kbd { display: none }
 
@@ -47,7 +48,7 @@ small { font-size: 14px }
 .tabs { display: none }
 
 .lanes { display: grid; grid-template-columns: 1.4fr 1.12fr 1fr .92fr; min-height: 0 }
-.lane { --d: color-mix(in srgb, currentColor 78%, transparent); background: var(--k); overflow-y: auto; padding: 0 14px 40px; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, currentColor 30%, transparent) transparent }
+.lane { --d: color-mix(in srgb, currentColor 86%, transparent); background: var(--k); overflow-y: auto; padding: 0 14px 40px; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, currentColor 30%, transparent) transparent }
 .lane h2 { position: sticky; top: 0; z-index: 1; background: var(--k); margin: 0 -4px; padding: 10px 8px 9px; font-size: 19px; font-weight: 800; letter-spacing: -.04em } :is(.lane h2, .lane h3) span { float: right; font-variant-numeric: tabular-nums }
 .lane h3 { margin: 0; padding: 30px 4px 9px; font-size: 16px; font-weight: 750 } h3 button { width: 100%; min-height: 40px; font-weight: 750 } h3 button::after { content: ' ▸' } h3 [aria-expanded=true]::after { content: ' ▾' }
 .lane.now { --k: var(--now) } .lane.soon { --k: var(--soon) } .lane.next { --k: var(--next) } .lane.later { --k: var(--later) }
@@ -67,7 +68,7 @@ small { font-size: 14px }
 .card .lists { display: flex; flex-wrap: wrap; gap: 6px } .now .lists { margin-top: 9px } .lists span { padding: 2px 9px; border-radius: 8px; background: var(--on); color: var(--hot); font-weight: 600; font-size: 14px }
 .soon .card { margin-bottom: 6px; padding: 11px 13px; border-radius: 16px; background: #ffffff8f } .soon .logo { width: 46px; height: 46px; border-radius: 13px } .soon em { font-size: 19px } .soon .fee { font-weight: 650 }
 .next .card { padding: 9px 4px; border-top: 1px solid color-mix(in srgb, currentColor 16%, transparent) } .next .logo { width: 34px; height: 34px; border-radius: 10px } .next strong { font-size: 15.5px } .next .fee { font-weight: 600 }
-.later .card { grid-template: "what em" / minmax(0, 1fr) auto; padding: 8px 4px; border-top: 1px solid var(--line) } .later .logo { display: none } .later strong { font-size: 15.5px; font-weight: 600 } .later em { font-size: 15px; font-weight: 600; align-self: start }
+.later .card { gap: 0 10px; padding: 8px 4px; border-top: 1px solid var(--line) } .later .logo { width: 30px; height: 30px; border-radius: 9px; font-size: 12px } .later strong { font-size: 15.5px; font-weight: 600 } .later em { font-size: 15px; font-weight: 600; align-self: start }
 .now .on { box-shadow: 0 0 0 3px var(--ink) } .soon .on { background: #fff } :is(.next, .later) .on { background: color-mix(in srgb, var(--go) 16%, transparent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--go) 16%, transparent) }
 
 /* Days left elsewhere wear their lane's colour. */
@@ -76,7 +77,7 @@ small { font-size: 14px }
 .closed { color: var(--dim) }
 
 .logo { position: relative; display: grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 6px; overflow: hidden; background: var(--on); color: var(--hot); font-weight: 700; font-size: 14px }
-.logo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #fff } .logo img.wait { opacity: 0 } .logo.white img { background: var(--deep) }
+.logo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #fff } .logo img.wait { opacity: 0 } .logo.dark img { background: var(--deep) } .card .logo { box-shadow: 0 0 0 1px #17181f1a }
 .go { min-height: 46px; padding: 0 20px; border-radius: 12px; background: var(--go); color: #fff; font-weight: 650 }
 
 /* One festival, beside the lanes; on a phone, over its lower part. */
@@ -112,20 +113,19 @@ dl { margin: 20px 0; border-top: 1px solid var(--bar) } dl div { padding: 10px 0
 .prose { padding: 44px var(--wide) 72px } .prose h1 { font-size: clamp(34px, 5vw, 50px); letter-spacing: -.035em } .prose h2 { font-size: 22px; margin-top: 32px } .prose p { max-width: 66ch; margin: 10px 0 0 }
 
 /* ---------- Narrower */
-@media (max-width: 1240px) { .home .brand p { display: none } }
-@media (max-width: 1360px) { :is(.next, .later) em { font-size: 14.5px } .next .logo { display: none } .next .card { grid-template: "what em" / minmax(0, 1fr) auto; align-items: start } .soon .card { grid-template: "lg em" "what what" / 40px minmax(0, 1fr); gap: 8px 11px } .soon .logo { width: 40px; height: 40px } }
-@media (max-width: 1000px) { .lane h2 { font-size: 17px } .now em { font-size: 27px } }
+@media (max-width: 1360px) { :is(.next, .later) em { font-size: 14.5px } :is(.next, .later) .card { grid-template: "lg em" "lg what" / auto minmax(0, 1fr); align-items: start } :is(.next, .later) em { text-align: left } :is(.next, .later) .logo { margin-top: 3px } .soon .card { grid-template: "lg em" "what what" / 40px minmax(0, 1fr); gap: 8px 11px } .soon .logo { width: 40px; height: 40px } }
+@media (max-width: 1000px) { .keep { white-space: normal } .lane h2 { font-size: 17px } .now em { font-size: 27px } }
 /* A phone shows one lane at a time, and swipes between them. */
 @media (max-width: 860px) {
-  .top { gap: 8px; padding: 0 10px 0 12px } .brand { gap: 7px } .brand > div:first-child { width: 50px } .brand :is(h1, b) { font-size: 19px } .brand > a span { display: none }
-  .home { grid-template-rows: auto auto minmax(0, 1fr) } .home .top > :is(.all, p, .clear) { display: none }
+  .top { gap: 8px; padding: 0 10px 0 12px } .brand { gap: 7px } .brand > div:first-child { width: 50px } .brand :is(h1, b) { font-size: 19px } .brand :is(p, span), .all span { display: none } .top .all { min-width: 44px; justify-content: center }
+  .home { grid-template-rows: auto auto minmax(0, 1fr) } .tools > :is(p, .clear) { display: none }
   /* The search is a button until it's pressed; then it covers the name. */
-  .search { flex: 0 0 44px; height: 44px; padding: 0 13px; overflow: hidden } .search kbd { display: none } .search:is(:focus-within, .full) { position: absolute; z-index: 2; inset: 4px 62px 4px 10px; height: auto } .search:not(:focus-within, .full) input { opacity: 0 }
+  .search { width: 44px; height: 44px; padding: 0 13px; overflow: hidden } .search kbd { display: none } .search:is(:focus-within, .full) { position: absolute; z-index: 2; inset: 4px 62px 4px 10px; width: auto; max-width: none; height: auto } .search:not(:focus-within, .full) input { opacity: 0 }
   .sift { height: 44px; width: 44px; padding: 0; justify-content: center; position: relative; flex: none } .sift span { display: none } .sift b { position: absolute; top: -3px; right: -3px } .sieve div button { height: 42px }
   .tabs { display: grid; grid-template-columns: repeat(4, 1fr) } .tabs button { height: 46px; text-align: center; font-weight: 700; font-size: 14px; line-height: 1.15 } .tabs b { display: block; font-size: 16px; font-weight: 800 }
   .tabs .now { background: var(--now) } .tabs .soon { background: var(--soon) } .tabs .next { background: var(--next) } .tabs .later { background: var(--later) } .tabs [aria-pressed=true] { box-shadow: inset 0 -4px var(--ink) }
   .lanes { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none } .lanes::-webkit-scrollbar { display: none } .lane { flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; padding-top: 12px } .lane h2 { display: none }
-  .now em { font-size: 42px } .now strong { font-size: 21px } .soon .card { grid-template: "lg what em" / auto minmax(0, 1fr) auto; align-items: center; gap: 0 12px } .soon em { font-size: 18px } .next .logo { display: grid } .next .card { grid-template: "lg what em" / auto minmax(0, 1fr) auto; align-items: center } :is(.next, .later) em { font-size: 15.5px }
+  .now em { font-size: 42px } .now strong { font-size: 21px } .soon .card { grid-template: "lg what em" / auto minmax(0, 1fr) auto; align-items: center; gap: 0 12px } .soon em { font-size: 18px } :is(.next, .later) .card { grid-template: "lg what em" / auto minmax(0, 1fr) auto; align-items: center } :is(.next, .later) em { text-align: right } :is(.next, .later) em { font-size: 15.5px }
   .shade { display: block; position: fixed; inset: 0; z-index: 6; background: #17181f80 }
   .pane, .pane.left { z-index: 7; inset: auto 0 0; width: auto; max-height: 82dvh; border: 0; border-radius: 22px 22px 0 0; padding: 20px 16px max(22px, env(safe-area-inset-bottom)) } @keyframes slide { from { transform: translateY(40px); opacity: .3 } }
   .hero { padding-block: 26px 22px; gap: 16px } .hero p { font-size: 16px } .body { grid-template-columns: minmax(0, 1fr); gap: 30px; padding-top: 22px }

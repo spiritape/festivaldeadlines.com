@@ -1,0 +1,40 @@
+{
+ "dark": [
+  "bafta",
+  "berlin-independent",
+  "busan-10",
+  "cairo",
+  "courtisane",
+  "documentaries-bilbao-zinebi",
+  "durban",
+  "fantasia",
+  "ficvaldivia",
+  "florida",
+  "french-academy-cinema",
+  "friss-hus-budapest",
+  "hawaii",
+  "hot-docs-canadian",
+  "hot-springs-documentary",
+  "indie-memphis",
+  "izmir",
+  "kaboom-animation",
+  "leuven",
+  "loco-comedy",
+  "mami-mumbai",
+  "norwegian",
+  "outfest",
+  "palm-springs-shortfest",
+  "pan-african-arts",
+  "salute-your-shorts",
+  "santa-fe",
+  "shanghai",
+  "soul-fest",
+  "sundance",
+  "taipei-golden-horse",
+  "tampere",
+  "women-x"
+ ],
+ "blank": [
+  "la-shorts-internatio"
+ ]
+}

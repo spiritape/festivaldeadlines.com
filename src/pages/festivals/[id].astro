@@ -1,6 +1,6 @@
 ---
 import Page from '../../layouts/Page.astro';
-import white from '../../data/white-logos.json';
+import tiles from '../../data/logo-tiles.json';
 import { loadFeed } from '../../lib/feed';
 import { lane } from '../../lib/rows';
 import {
@@ -79,7 +79,7 @@ const ld = show?.runs!.precision === 'day' && !show.runs!.approximate && where &
         <h1>{f.name}</h1>
         {where && <p>{where}</p>}
       </div>
-      <span class:list={["logo", white.includes(f.id) && "white"]} aria-hidden="true">{initials(f.name)}{f.logo && <img class="wait" src={f.logo} alt="" referrerpolicy="no-referrer">}</span>
+      <span class:list={["logo", tiles.dark.includes(f.id) && "dark"]} aria-hidden="true">{initials(f.name)}{f.logo && !tiles.blank.includes(f.id) && <img class="wait" src={f.logo} alt="" referrerpolicy="no-referrer">}</span>
     </header>
     <div class="body">
       <div>

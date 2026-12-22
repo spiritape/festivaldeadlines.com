@@ -145,7 +145,6 @@ export default function Lanes({ feed, children }: { feed: Feed; children?: React
   return (
     <div className="home">
       <header className="top">
-        {children}
         <label className={filters.search ? 'search full' : 'search'}>
           <span className="hide">Search festivals by name or place</span>
           <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" /><path d="m13 13 4.5 4.5" /></svg>
@@ -154,11 +153,13 @@ export default function Lanes({ feed, children }: { feed: Feed; children?: React
             onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }} />
           <kbd aria-hidden="true">/</kbd>
         </label>
-        <button className="sift" ref={toggle} aria-expanded={menu} aria-controls="sieve" onClick={() => openMenu(!menu)}>
-          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h14M6 10.5h8M8.5 15h3" /></svg><span>Filters</span>{picked > 0 && <b>{picked}</b>}</button>
-        <p role="status" className={sieved ? undefined : 'hide'}>{say(n)}</p>
-        {sieved && <button className="clear" onClick={clear}>Clear</button>}
-        <a className="all" href="#app">iPhone app</a>
+        {children}
+        <div className="tools">
+          <p role="status" className={sieved ? undefined : 'hide'}>{say(n)}</p>
+          {sieved && <button className="clear" onClick={clear}>Clear</button>}
+          <button className="sift" ref={toggle} aria-expanded={menu} aria-controls="sieve" onClick={() => openMenu(!menu)}>
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h14M6 10.5h8M8.5 15h3" /></svg><span>Filters</span>{picked > 0 && <b>{picked}</b>}</button>
+        </div>
       </header>
       {menu && <div className="away" onClick={() => openMenu(false)} />}
       <div className="sieve" id="sieve" role="group" aria-label="Filters" hidden={!menu}>
