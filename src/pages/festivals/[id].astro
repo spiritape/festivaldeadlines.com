@@ -2,8 +2,9 @@
 import Page from '../../layouts/Page.astro';
 import white from '../../data/white-logos.json';
 import { loadFeed } from '../../lib/feed';
+import { lane } from '../../lib/rows';
 import {
-  academySummary, closes, dayFull, daysBetween, daysLeft, detail, editionTitle, fee, initials, lane, money, place, portalName, runs, undatedText,
+  academySummary, closes, dayFull, daysBetween, daysLeft, detail, editionTitle, fee, initials, money, place, portalName, runs, undatedText,
   type Deadline, type Feed, type Festival,
 } from '../../lib/rules';
 
@@ -127,7 +128,8 @@ const ld = show?.runs!.precision === 'day' && !show.runs!.approximate && where &
 </Page>
 <script>
   // Built once a day; the day counts follow the visitor's own today.
-  import { daysBetween, daysLeft, lane, localToday } from '../../lib/rules';
+  import { lane } from '../../lib/rows';
+  import { daysBetween, daysLeft, localToday } from '../../lib/rules';
   const today = localToday();
   // The logo shows once it has loaded; until then, or if the site refuses it, the initials do.
   const img = document.querySelector<HTMLImageElement>('.hero .logo img');

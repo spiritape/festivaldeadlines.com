@@ -221,8 +221,7 @@ export function daysLeft(n: number): string {
   if (n === -1) return 'Yesterday';
   return n < 0 ? `${-n} days ago` : `in ${n} days`;
 }
-/** How soon you must act, which is what the list is coloured by: 10 days, 3 weeks, 6 weeks, later. */
-export const lane = (n: number) => (n < 0 ? 'closed' : n <= 10 ? 'now' : n <= 21 ? 'soon' : n <= 42 ? 'next' : 'later');
+export const urgency = (n: number) => (n < 0 ? 'closed' : n <= 1 ? 'now' : n <= 6 ? 'soon' : 'later');
 
 export function detail(f: Festival, tiers: string[], categories: string[], named = Infinity): string {
   const tier = f.entry === 'invitation' ? 'By invitation' : tiers.map(cap).join(' · ');

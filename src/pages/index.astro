@@ -1,9 +1,8 @@
 ---
 import Page from '../layouts/Page.astro';
-import HeaderClock from '../components/HeaderClock.astro';
-import Browse from '../components/Browse';
+import Brand from '../components/Brand.astro';
+import Lanes from '../components/Lanes';
 import { forBrowsing, loadFeed } from '../lib/feed';
-import { dayFull } from '../lib/rules';
 const feed = await loadFeed();
 ---
 <Page title="Festival Deadlines" bar={false}
@@ -11,16 +10,7 @@ const feed = await loadFeed();
   <svg class="hide" aria-hidden="true"><symbol id="statuette" viewBox="0 0 100 200">
     <circle cx="50" cy="14" r="14" /><path d="M22 34Q50 26 78 34L70 60 62 144H38L30 60Z" /><path d="M34 148h32v16H34z" /><rect x="12" y="168" width="76" height="32" rx="8" />
   </symbol></svg>
-  <Browse client:load feed={forBrowsing(feed)}>
-    <div class="hero home">
-      <div>
-        <h1>Festival Deadlines</h1>
-        <p class="tagline">The only list of festivals you actually need</p>
-        <p>{feed.festivals.length} film festivals, updated {dayFull(feed.generated_on)}</p>
-      </div>
-      <HeaderClock />
-    </div>
-  </Browse>
+  <Lanes client:load feed={forBrowsing(feed)}><Brand home /></Lanes>
   <section class="app" id="app">
     <img src="/apple-touch-icon.png" alt="" width="88" height="88">
     <div>
