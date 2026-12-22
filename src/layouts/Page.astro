@@ -1,6 +1,6 @@
 ---
-import '@fontsource-variable/instrument-sans';
-import '@fontsource-variable/sofia-sans-condensed';
+import '@fontsource-variable/ibm-plex-sans/wdth.css';
+import Brand from '../components/Brand.astro';
 import '../styles/site.css';
 interface Props { title: string; description: string; index?: boolean; bar?: boolean }
 const { title, description, index = true, bar = true } = Astro.props;
@@ -18,13 +18,13 @@ const url = new URL(Astro.url.pathname, Astro.site);
   <meta property="og:description" content={description}>
   <meta property="og:url" content={url}>
   <meta property="og:site_name" content="Festival Deadlines">
-  <meta name="theme-color" content="#25264f">
+  <meta name="theme-color" content="#3b0a18">
   <link rel="icon" href="/favicon.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <slot name="head" />
 </head>
 <body>
-  {bar && <header class="bar"><a href="/"><img src="/apple-touch-icon.png" alt="" width="32" height="32">Festival Deadlines</a></header>}
+  {bar && <header class="top"><Brand /><a class="all" href="/">All festivals</a></header>}
   <main><slot /></main>
   <footer class="foot">
     <p>Dates and fees change. Check the festival’s own page before you submit.

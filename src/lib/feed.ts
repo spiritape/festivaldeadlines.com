@@ -57,7 +57,7 @@ export function forBrowsing(feed: Feed): Feed {
   const today = feed.generated_on;
   return {
     format: feed.format, generated_on: today, previous: [], editions: [],
-    festivals: feed.festivals.map(({ page, submit, website, portal, ...f }) => f),
+    festivals: feed.festivals.map(({ page, submit, website, ...f }) => ({ ...f, submit: submit ?? page })),
     deadlines: feed.deadlines.map(({ note, ordinal, fee_unknown, ...d }) => d),
     events: feed.events.filter((e) => e.runs && e.runs.to >= today).map(({ verified_on, ...e }) => e),
   };

@@ -1,0 +1,11 @@
+---
+// The clock and the site's name, at the head of every page. On the home page the name is its heading.
+import HeaderClock from './HeaderClock.astro';
+const { home = false } = Astro.props as { home?: boolean };
+---
+<div class="brand">
+  <HeaderClock />
+  {home
+    ? <div><h1>Festival Deadlines</h1><p>The only list of festivals you actually need</p></div>
+    : <a href="/"><b>Festival Deadlines</b><span>The only list of festivals you actually need</span></a>}
+</div>
