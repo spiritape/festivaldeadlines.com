@@ -6,13 +6,13 @@ import { forBrowsing, loadFeed } from '../lib/feed';
 import { dayFull } from '../lib/rules';
 const feed = await loadFeed();
 ---
-<Page title="Festival Deadlines: when film festivals close for entries"
-  description={`Submission deadlines, entry fees and dates for ${feed.festivals.length} film festivals, updated daily. Free to search and browse.`}>
-  <div class="hero">
+<Page title="Festival Deadlines" bar={false}
+  description={`The only list of festivals you actually need. Submission deadlines, entry fees and dates for ${feed.festivals.length} film festivals, updated daily. Free to search and browse.`}>
+  <div class="hero home">
     <div>
-      <h1>Film festival deadlines</h1>
-      <p>When {feed.festivals.length} festivals close for entries, what they charge and when they run.
-        Updated daily, last on {dayFull(feed.generated_on)}.</p>
+      <h1>Festival Deadlines</h1>
+      <p class="tagline">The only list of festivals you actually need</p>
+      <p>{feed.festivals.length} film festivals, updated {dayFull(feed.generated_on)}</p>
     </div>
     <Clock />
   </div>

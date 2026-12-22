@@ -5,6 +5,7 @@ import {
   type Day, type Deck, type Entry, type Feed, type Festival, type Filters, type Place,
 } from '../lib/rules';
 import Logo from './Logo';
+import { ScrollSlider, Slider, type Stop } from './MonthSlider';
 
 type View = 'deadlines' | 'month' | 'dates';
 const VIEWS: [View, string][] = [['deadlines', 'By deadline'], ['month', 'Month'], ['dates', 'Festival dates']];
@@ -153,23 +154,16 @@ function Section({ id, title, n, children }: { id: string; title: string; n: num
   );
 }
 
-function Jump({ to }: { to: [string, string][] }) {
-  // Buttons, not links: the address after # belongs to the filters.
-  const go = (id: string) => document.getElementById(id)?.scrollIntoView({ block: 'start' });
-  return to.length < 2 ? null : (
-    <nav className="jump" aria-label="Jump to a month">
-      {to.map(([id, name]) => <button key={id} onClick={() => go(id)}>{name}</button>)}
-    </nav>
-  );
-}
-
 function Deadlines({ d, today }: { d: Deck; today: Day }) {
-  const y = byDeadline(d, today);
+  const y = useMemo(() => byDeadline(d, today), [d, today]);
+  const stops = useMemo((): Stop[] => [
+    ...y.months.map((m) => ({ id: 'm-' + m.key, title: m.title, n: m.rows.length })),
+    ...(y.undated.length ? [{ id: 'm-none', title: 'No deadline yet', n: y.undated.length }] : []),
+    ...(y.past.length ? [{ id: 'm-past', title: 'Just closed', n: y.past.length }] : []),
+  ], [y]);
   return (
     <>
-      <Jump to={[...y.months.map((m): [string, string] => ['m-' + m.key, m.title]),
-        ...(y.undated.length ? [['m-none', 'No deadline yet'] as [string, string]] : []),
-        ...(y.past.length ? [['m-past', 'Just closed'] as [string, string]] : [])]} />
+      <ScrollSlider stops={stops} />
       {!y.months.length && <p className="none">None of these has a deadline ahead on record yet.</p>}
       {y.months.map((m) => (
         <Section key={m.key} id={'m-' + m.key} title={m.title} n={m.rows.length}>
@@ -191,11 +185,14 @@ function Deadlines({ d, today }: { d: Deck; today: Day }) {
 }
 
 function Dates({ feed, d, today }: { feed: Feed; d: Deck; today: Day }) {
-  const y = byEvent(feed, d, today);
+  const y = useMemo(() => byEvent(feed, d, today), [feed, d, today]);
+  const stops = useMemo((): Stop[] => [
+    ...y.months.map((m) => ({ id: 'e-' + m.key, title: m.title, n: m.rows.length })),
+    ...(y.without.length ? [{ id: 'e-none', title: 'Not announced', n: y.without.length }] : []),
+  ], [y]);
   return (
     <>
-      <Jump to={[...y.months.map((m): [string, string] => ['e-' + m.key, m.title]),
-        ...(y.without.length ? [['e-none', 'Not announced'] as [string, string]] : [])]} />
+      <ScrollSlider stops={stops} />
       {y.months.map((m) => (
         <Section key={m.key} id={'e-' + m.key} title={m.title} n={m.rows.length}>
           {m.rows.map((r) => (
@@ -229,6 +226,13 @@ function MonthView({ d, today }: { d: Deck; today: Day }) {
   const now = today.slice(0, 7);
   const first = [now, ...days.keys()].reduce((a, b) => (a.slice(0, 7) < b.slice(0, 7) ? a : b)).slice(0, 7);
   const last = [now, ...days.keys()].reduce((a, b) => (a.slice(0, 7) > b.slice(0, 7) ? a : b)).slice(0, 7);
+  const stops = useMemo(() => {
+    const all: Stop[] = [];
+    for (let k = first; k <= last; k = step(k, 1)) {
+      all.push({ id: k, title: monthTitle(k, today), n: [...days].reduce((n, [x, es]) => n + (x.startsWith(k) ? es.length : 0), 0) });
+    }
+    return all;
+  }, [first, last, days, today]);
   const [y, m] = month.split('-').map(Number);
   const lead = new Date(Date.UTC(y, m - 1, 1)).getUTCDay();
   const dates = Array.from({ length: new Date(Date.UTC(y, m, 0)).getUTCDate() }, (_, i) => `${month}-${String(i + 1).padStart(2, '0')}`);
@@ -237,6 +241,8 @@ function MonthView({ d, today }: { d: Deck; today: Day }) {
   const listed = (day && days.get(day)) || [];
 
   return (
+    <>
+    <Slider stops={stops} at={stops.findIndex((s) => s.id === month)} go={(p) => setMonth(stops[Math.round(p)].id)} />
     <div className="calendar">
       <header>
         <h2>{monthTitle(month, today)} <span>{total}</span></h2>
@@ -268,5 +274,6 @@ function MonthView({ d, today }: { d: Deck; today: Day }) {
         </section>
       </div>
     </div>
+    </>
   );
 }

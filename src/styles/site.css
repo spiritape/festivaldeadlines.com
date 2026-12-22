@@ -27,6 +27,7 @@ button { cursor: pointer } button:disabled { cursor: default }
 .hero > div { padding-block: 16px 36px }
 .hero h1 { font-size: clamp(40px, 8vw, 84px); font-weight: 800; letter-spacing: -.01em }
 .hero p { margin: 14px 0 0; max-width: 46ch; font-size: 17px; color: #d3d4ea }
+.hero .tagline { font-size: clamp(20px, 2.6vw, 28px); line-height: 1.25; color: var(--ivory); text-wrap: balance } .home { padding-top: 40px }
 .clock { display: block; width: 100%; align-self: end; margin-bottom: -4% }
 
 .tools { background: var(--panel); padding: 18px var(--wide) 12px }
@@ -45,10 +46,14 @@ button { cursor: pointer } button:disabled { cursor: default }
 .count { margin: 10px 0 0; min-height: 32px; display: flex; align-items: center; gap: 12px; font-size: 15px; color: var(--dim) }
 .count button { border: 0; background: none; padding: 6px 0; text-decoration: underline; color: var(--ink) }
 
-.jump { position: sticky; top: 0; z-index: 2; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; background: var(--bg); border-bottom: 1px solid var(--line); padding: 4px calc(var(--wide) - 12px) }
-.jump button { flex: none; min-height: 44px; padding: 0 12px; border: 0; background: none; font-weight: 600; color: var(--dim) }
-.jump button:hover { color: var(--ink) }
-.month { padding: 34px var(--wide) 0; scroll-margin-top: 40px }
+.slider { --hw: 172px; background: var(--bg); border-bottom: 1px solid var(--line); padding: 6px var(--wide); height: 60px }
+.slider.sticky { position: sticky; top: 0; z-index: 2 }
+.track { position: relative; height: 47px; border-radius: 10px; background: var(--panel); cursor: pointer; touch-action: pan-y; user-select: none; -webkit-user-select: none }
+.stop, .handle { position: absolute; left: calc(var(--hw) / 2 + var(--at) * (100% - var(--hw))); transform: translateX(-50%) }
+.stop { top: 0; line-height: 47px; font-size: 15px; font-weight: 600; color: var(--dim) }
+.handle { top: 3px; width: calc(var(--hw) - 6px); height: 41px; border-radius: 8px; background: var(--on); color: var(--on-ink); text-align: center; white-space: nowrap; font: 500 20px/41px 'Sofia Sans Condensed Variable', 'Arial Narrow', sans-serif; font-variant-numeric: tabular-nums; cursor: grab }
+.handle b { font-weight: 800 } .track:active, .track:active .handle { cursor: grabbing }
+.month { padding: 34px var(--wide) 0 }
 .month h2, .calendar h2 { font-size: 34px; font-weight: 800 }
 .month h2 span, .calendar h2 span { font-weight: 500; color: var(--dim) }
 ul { list-style: none; margin: 10px 0 0; padding: 0 }
@@ -69,7 +74,7 @@ small { font-size: 14px; color: var(--dim) }
 
 .calendar { padding: 28px var(--wide) 0 }
 .calendar header { display: flex; align-items: center; gap: 6px } .calendar header h2 { margin-right: auto }
-.calendar header button { min-width: 44px; min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); font-weight: 600 }
+.calendar header button { flex: none; min-width: 44px; min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); font-weight: 600 }
 .calendar header button:disabled { opacity: .4 }
 .split { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 32px; margin-top: 16px }
 .grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; align-content: start }
@@ -106,6 +111,11 @@ dl { margin: 18px 0 } dl div { padding: 10px 0; border-bottom: 1px solid var(--l
 
 @media (max-width: 1000px) { .split { grid-template-columns: minmax(0, 1fr) } }
 @media (max-width: 720px) {
+  /* No room for full names: a letter for each month, and the handle says "Jan" over its count. */
+  .slider { --hw: 54px } .stop, .handle b { font-size: 0 } .stop::before { content: attr(data-letter); font-size: 14px }
+  .handle { display: grid; align-content: center; line-height: 1 } .handle b::before { content: attr(data-short); font-size: 19px } .handle span { font-size: 14px }
+  .month li { contain-intrinsic-size: auto 104px }
+  .home { padding-top: 20px } .hero .tagline { font-size: 20px }
   .body { grid-template-columns: minmax(0, 1fr) }
   .hero { gap: 12px } .hero > div { padding-bottom: 24px } .hero p { font-size: 16px }
   .views { flex: 1 1 100% } .views button { padding: 0 6px }
