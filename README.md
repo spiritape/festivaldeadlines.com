@@ -1,12 +1,12 @@
 # festivaldeadlines.com
 
-The Festival Deadlines website: search, filters, a month view and a page for each festival, plus
+The Festival Deadlines website: search, filters, a month wheel and a page for each festival, plus
 the support and privacy pages the App Store listing links to. Browsing is free here; the watchlist,
 reminders, widgets and submission tracking are only in the paid iPhone app (Micah's choice,
 2026-12-21), so none of them belongs on this site.
 
 Built with Astro from the published feed, https://spiritape.github.io/festival-feed/deadlines.json.
-React runs only the home page's search, filters and month view.
+React runs only the home page's search, filters and month wheel.
 
     npm install
     npm run dev        # http://localhost:4321

@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it, test } from 'vitest';
-import { byDeadline, byEvent, closes, daysLeft, deck, initials, noFilters, runs, undatedText, type Filters } from '../src/lib/rules';
+import { byDeadline, byEvent, closes, daysLeft, deck, initials, noFilters, runs, shorthand, summary, undatedText, wheelMonths, type Filters } from '../src/lib/rules';
 import { forBrowsing, parseFeed } from '../src/lib/feed';
 
 const read = (p: string) => readFileSync(new URL(p, import.meta.url), 'utf8');
@@ -66,4 +66,20 @@ describe('wording', () => {
 it('refuses a feed newer than it reads, or an empty one', () => {
   expect(() => parseFeed({ ...cases.feed, format: 2 })).toThrow(/newer/);
   expect(() => parseFeed({ format: 1, festivals: [], deadlines: [] })).toThrow();
+});
+
+describe('what the page shares with the iPhone app', () => {
+  it('offers every month on the wheel, and on to the last one listed', () => {
+    const w = wheelMonths(['2026-11'], '2026-10-13');
+    expect([w.length, w[0], w.at(-1)]).toEqual([12, '2026-10', '2027-09']);
+    expect(wheelMonths(['2028-02'], '2026-10-13').at(-1)).toBe('2028-02');
+  });
+  it('prints names in shorthand', () => {
+    expect(shorthand('Berlin International Film Festival')).toBe('Berlin Int’l FF');
+  });
+  it('says what the filters show', () => {
+    expect(summary(noFilters)).toBe('Showing every kind of film at every festival.');
+    expect(summary({ ...noFilters, categories: ['feature', 'short'], onlyAcademy: true, place: 'us' }))
+      .toBe('Showing shorts and features at Academy-qualifying festivals based in the United States.');
+  });
 });

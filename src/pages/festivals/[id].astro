@@ -112,8 +112,8 @@ const ld = show?.runs!.precision === 'day' && !show.runs!.approximate && where &
       </div>
       <aside>
         <div class="links">
-          {submit && f.entry !== 'none' && submit !== f.website && <a class="go" href={submit} rel="noopener">{portal ? `Submit on ${portal}` : 'Submissions page'}</a>}
-          {f.website && <a href={f.website} rel="noopener">Festival website</a>}
+          {submit && f.entry !== 'none' && submit !== f.website && <a class="go" href={submit} rel="noopener">{portal ? `Submit on ${portal}` : 'Submit'} <span aria-hidden="true">↗</span></a>}
+          {f.website && <a href={f.website} rel="noopener">Website</a>}
         </div>
         <dl>
           {ahead.map((e) => <div><dt>{e.cycle} festival</dt><dd>{runs(e.runs!)}</dd></div>)}

@@ -182,6 +182,16 @@ export function byEvent(feed: Feed, d: Deck, today: Day) {
   };
 }
 
+/** Every month the wheel offers, whatever the filters leave: this month and the eleven after it,
+ *  and on to the last one listed. Keys, as in `Month`. */
+export function wheelMonths(listed: string[], today: Day): string[] {
+  const keys: string[] = [], last = listed.at(-1) ?? '';
+  for (let i = 0; i < 60 && (i < 12 || keys[i - 1] < last); i++) {
+    keys.push(new Date(Date.UTC(+today.slice(0, 4), +today.slice(5, 7) - 1 + i, 1)).toISOString().slice(0, 7));
+  }
+  return keys;
+}
+
 // ---------- Wording
 
 const fmt = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('en-US', { ...o, timeZone: 'UTC' });
@@ -282,6 +292,26 @@ export function academySummary(a: NonNullable<Festival['academy']>): string {
   const names = [...a.lists].sort((x, y) => (LISTS.indexOf(x) + 9) % 9 - (LISTS.indexOf(y) + 9) % 9)
     .map((l) => l.split('-').map(cap).join(' '));
   return names.join(', ') + (a.year ? ` (${a.year})` : '');
+}
+
+/** A name as a narrow list prints it, in the shorthand filmmakers use. */
+export const shorthand = (name: string) => name.replaceAll('Film Festival', 'FF').replaceAll('International', 'Int’l');
+
+/** What the lit filters show, in a sentence. */
+export function summary(f: Filters): string {
+  const words: Record<string, string> = { short: 'shorts', feature: 'features', documentary: 'documentaries', experimental: 'experimental films' };
+  const names = CATEGORIES.filter((c) => f.categories.includes(c)).map((c) => words[c]);
+  const kinds = !names.length ? 'every kind of film' : names.length === CATEGORIES.length ? 'all kinds of film'
+    : names.length === 1 ? names[0] : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
+  const clauses = [
+    f.onlyMovieMaker && 'on MovieMaker’s Top 50',
+    f.onlyBafta && f.onlyAcademy && 'also BAFTA-qualifying',
+    f.place === 'us' && 'based in the United States',
+    f.place === 'international' && 'based outside the United States',
+  ].filter(Boolean);
+  const festivals = f.onlyAcademy ? 'Academy-qualifying festivals' : f.onlyBafta ? 'BAFTA-qualifying festivals'
+    : clauses.length ? 'festivals' : 'every festival';
+  return `Showing ${kinds} at ${[festivals, clauses.join(', ')].filter(Boolean).join(' ')}.`;
 }
 
 /** Two letters to stand in for a logo. */
