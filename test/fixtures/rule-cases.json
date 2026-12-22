@@ -1,0 +1,390 @@
+{
+ "about": "Which Festivals the apps show under each filter, run by festival-card-app's RuleCasesTests. Every deadline is within a month of today. (The retired wheel page ran the same cases; ADR 0008.)",
+ "today": "2026-10-01",
+ "feed": {
+  "format": 1,
+  "generated_on": "2026-09-30",
+  "festivals": [
+   {
+    "id": "sundown",
+    "name": "Sundown Film Festival",
+    "entry": "open",
+    "city": "Park City",
+    "country": "United States",
+    "region": "UT",
+    "moviemaker_year": 2026
+   },
+   {
+    "id": "lumiere",
+    "name": "Festival Lumière",
+    "entry": "open",
+    "city": "Lyon",
+    "country": "France"
+   },
+   {
+    "id": "morelia",
+    "name": "Morelia International Film Festival",
+    "entry": "open",
+    "city": "Morelia",
+    "country": "Mexico"
+   },
+   {
+    "id": "nowhere",
+    "name": "Nowhere Shorts",
+    "entry": "open"
+   },
+   {
+    "id": "quiet",
+    "name": "Quiet Fest",
+    "entry": "open",
+    "city": "Austin",
+    "country": "USA"
+   },
+   {
+    "id": "malaga",
+    "name": "Festival de Cine de Málaga",
+    "entry": "open",
+    "city": "Málaga",
+    "country": "Spain"
+   },
+   {
+    "id": "loose",
+    "name": "Loose Ends Festival",
+    "entry": "open",
+    "city": "Toronto",
+    "country": "Canada"
+   },
+   {
+    "id": "gone",
+    "name": "Gone Last Month",
+    "entry": "open",
+    "city": "Hamburg",
+    "country": "Germany"
+   }
+  ],
+  "editions": [
+   {
+    "festival": "sundown",
+    "cycle": 2027
+   },
+   {
+    "festival": "lumiere",
+    "cycle": 2027
+   },
+   {
+    "festival": "morelia",
+    "cycle": 2027
+   },
+   {
+    "festival": "nowhere",
+    "cycle": 2027
+   },
+   {
+    "festival": "malaga",
+    "cycle": 2027
+   },
+   {
+    "festival": "loose",
+    "cycle": 2027
+   },
+   {
+    "festival": "gone",
+    "cycle": 2027
+   }
+  ],
+  "deadlines": [
+   {
+    "festival": "sundown",
+    "cycle": 2027,
+    "tier": "regular",
+    "categories": [
+     "short"
+    ],
+    "fee_unknown": true,
+    "closes": {
+     "precision": "day",
+     "from": "2026-10-10",
+     "to": "2026-10-10",
+     "approximate": false
+    }
+   },
+   {
+    "festival": "lumiere",
+    "cycle": 2027,
+    "tier": "regular",
+    "categories": [
+     "feature"
+    ],
+    "fee_unknown": true,
+    "closes": {
+     "precision": "day",
+     "from": "2026-10-20",
+     "to": "2026-10-20",
+     "approximate": false
+    }
+   },
+   {
+    "festival": "morelia",
+    "cycle": 2027,
+    "tier": "regular",
+    "categories": [],
+    "fee_unknown": true,
+    "closes": {
+     "precision": "day",
+     "from": "2026-10-15",
+     "to": "2026-10-15",
+     "approximate": false
+    }
+   },
+   {
+    "festival": "nowhere",
+    "cycle": 2027,
+    "tier": "regular",
+    "categories": [
+     "documentary"
+    ],
+    "fee_unknown": true,
+    "closes": {
+     "precision": "day",
+     "from": "2026-10-05",
+     "to": "2026-10-05",
+     "approximate": false
+    }
+   },
+   {
+    "festival": "malaga",
+    "cycle": 2027,
+    "tier": "regular",
+    "categories": [
+     "documentary"
+    ],
+    "fee_unknown": true,
+    "closes": {
+     "precision": "day",
+     "from": "2026-10-25",
+     "to": "2026-10-25",
+     "approximate": false
+    }
+   },
+   {
+    "festival": "loose",
+    "cycle": 2027,
+    "tier": "regular",
+    "categories": [
+     "feature"
+    ],
+    "fee_unknown": true,
+    "closes": {
+     "precision": "month",
+     "from": "2026-11-01",
+     "to": "2026-11-30",
+     "approximate": false
+    }
+   },
+   {
+    "festival": "gone",
+    "cycle": 2027,
+    "tier": "regular",
+    "categories": [
+     "experimental"
+    ],
+    "fee_unknown": true,
+    "closes": {
+     "precision": "day",
+     "from": "2026-09-20",
+     "to": "2026-09-20",
+     "approximate": false
+    }
+   }
+  ],
+  "previous": [],
+  "events": []
+ },
+ "cases": [
+  {
+   "name": "no filters: every festival, with or without a deadline",
+   "filters": {
+    "categories": [],
+    "place": "anywhere",
+    "search": "",
+    "onlyMovieMaker": false
+   },
+   "shows": [
+    "gone",
+    "loose",
+    "lumiere",
+    "malaga",
+    "morelia",
+    "nowhere",
+    "quiet",
+    "sundown"
+   ]
+  },
+  {
+   "name": "a Category: a deadline naming none applies to all; a festival with none on record stays",
+   "filters": {
+    "categories": [
+     "short"
+    ],
+    "place": "anywhere",
+    "search": "",
+    "onlyMovieMaker": false
+   },
+   "shows": [
+    "morelia",
+    "quiet",
+    "sundown"
+   ]
+  },
+  {
+   "name": "two Categories: either will do; a rough date still counts",
+   "filters": {
+    "categories": [
+     "feature",
+     "documentary"
+    ],
+    "place": "anywhere",
+    "search": "",
+    "onlyMovieMaker": false
+   },
+   "shows": [
+    "loose",
+    "lumiere",
+    "malaga",
+    "morelia",
+    "nowhere",
+    "quiet"
+   ]
+  },
+  {
+   "name": "a deadline closed in the last month is still shown",
+   "filters": {
+    "categories": [
+     "experimental"
+    ],
+    "place": "anywhere",
+    "search": "",
+    "onlyMovieMaker": false
+   },
+   "shows": [
+    "gone",
+    "morelia",
+    "quiet"
+   ]
+  },
+  {
+   "name": "US: every way the Sheet writes it; no country is neither",
+   "filters": {
+    "categories": [],
+    "place": "us",
+    "search": "",
+    "onlyMovieMaker": false
+   },
+   "shows": [
+    "quiet",
+    "sundown"
+   ]
+  },
+  {
+   "name": "International: a country outside the US",
+   "filters": {
+    "categories": [],
+    "place": "international",
+    "search": "",
+    "onlyMovieMaker": false
+   },
+   "shows": [
+    "gone",
+    "loose",
+    "lumiere",
+    "malaga",
+    "morelia"
+   ]
+  },
+  {
+   "name": "search ignores accents and case",
+   "filters": {
+    "categories": [],
+    "place": "anywhere",
+    "search": "malaga",
+    "onlyMovieMaker": false
+   },
+   "shows": [
+    "malaga"
+   ]
+  },
+  {
+   "name": "search needs every word, from the name or the place",
+   "filters": {
+    "categories": [],
+    "place": "anywhere",
+    "search": "cine MÁLAGA",
+    "onlyMovieMaker": false
+   },
+   "shows": [
+    "malaga"
+   ]
+  },
+  {
+   "name": "search reads the city",
+   "filters": {
+    "categories": [],
+    "place": "anywhere",
+    "search": "lyon",
+    "onlyMovieMaker": false
+   },
+   "shows": [
+    "lumiere"
+   ]
+  },
+  {
+   "name": "search reads the country as written",
+   "filters": {
+    "categories": [],
+    "place": "anywhere",
+    "search": "united",
+    "onlyMovieMaker": false
+   },
+   "shows": [
+    "sundown"
+   ]
+  },
+  {
+   "name": "search that matches nothing",
+   "filters": {
+    "categories": [],
+    "place": "anywhere",
+    "search": "sundance berlin",
+    "onlyMovieMaker": false
+   },
+   "shows": []
+  },
+  {
+   "name": "MovieMaker's list",
+   "filters": {
+    "categories": [],
+    "place": "anywhere",
+    "search": "",
+    "onlyMovieMaker": true
+   },
+   "shows": [
+    "sundown"
+   ]
+  },
+  {
+   "name": "filters combine",
+   "filters": {
+    "categories": [
+     "documentary"
+    ],
+    "place": "international",
+    "search": "",
+    "onlyMovieMaker": false
+   },
+   "shows": [
+    "malaga",
+    "morelia"
+   ]
+  }
+ ]
+}

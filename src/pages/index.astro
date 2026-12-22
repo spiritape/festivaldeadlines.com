@@ -1,0 +1,28 @@
+---
+import Page from '../layouts/Page.astro';
+import Clock from '../components/Clock.astro';
+import Browse from '../components/Browse';
+import { forBrowsing, loadFeed } from '../lib/feed';
+import { dayFull } from '../lib/rules';
+const feed = await loadFeed();
+---
+<Page title="Festival Deadlines: when film festivals close for entries"
+  description={`Submission deadlines, entry fees and dates for ${feed.festivals.length} film festivals, updated daily. Free to search and browse.`}>
+  <div class="hero">
+    <div>
+      <h1>Film festival deadlines</h1>
+      <p>When {feed.festivals.length} festivals close for entries, what they charge and when they run.
+        Updated daily, last on {dayFull(feed.generated_on)}.</p>
+    </div>
+    <Clock />
+  </div>
+  <Browse client:load feed={forBrowsing(feed)} />
+  <section class="app" id="app">
+    <img src="/apple-touch-icon.png" alt="" width="88" height="88">
+    <div>
+      <h2>Festival Deadlines for iPhone</h2>
+      <p>The app adds what a web page can’t: a watchlist, reminders before a deadline closes, home screen
+        widgets, and a record of where you’ve submitted. Coming soon to the App Store.</p>
+    </div>
+  </section>
+</Page>

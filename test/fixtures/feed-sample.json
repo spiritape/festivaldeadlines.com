@@ -1,0 +1,231 @@
+{
+  "format": 1,
+  "generated_on": "2026-09-14",
+  "festivals": [
+    {
+      "id": "berlinale",
+      "name": "Berlinale", "bafta": true,
+      "entry": "open",
+      "page": "https://www.berlinale.de/en/submission.html",
+      "logo": "https://www.berlinale.de/favicon.ico",
+      "website": "https://www.berlinale.de",
+      "submit": "https://www.berlinale.de/en/submission.html",
+      "portal": "own",
+      "city": "Berlin",
+      "country": "Germany"
+    },
+    {
+      "id": "sundance",
+      "name": "Sundance Film Festival",
+      "entry": "open",
+      "page": "https://filmfreeway.com/Sundance",
+      "website": "https://filmfreeway.com/Sundance",
+      "submit": "https://filmfreeway.com/Sundance",
+      "portal": "filmfreeway",
+      "city": "Boulder",
+      "region": "CO",
+      "country": "United States",
+      "academy": {
+        "lists": [
+          "live-action",
+          "animated",
+          "documentary"
+        ],
+        "year": 2027
+      },
+      "moviemaker_year": 2026
+    },
+    {
+      "id": "trieste",
+      "name": "Trieste Film Festival",
+      "entry": "invitation",
+      "page": "https://www.triestefilmfestival.it",
+      "logo": "https://www.triestefilmfestival.it/apple-touch-icon.png",
+      "website": "https://www.triestefilmfestival.it",
+      "portal": "own",
+      "city": "Trieste",
+      "country": "Italy"
+    },
+    {
+      "id": "quiet-fest",
+      "name": "Quiet Fest",
+      "entry": "open"
+    }
+  ],
+  "editions": [
+    {
+      "festival": "sundance",
+      "cycle": 2027,
+      "runs": {
+        "precision": "day",
+        "from": "2027-01-21",
+        "to": "2027-01-31",
+        "approximate": false
+      },
+      "verified_on": "2026-09-12"
+    },
+    {
+      "festival": "berlinale",
+      "cycle": 2027,
+      "ordinal": 77,
+      "runs": {
+        "precision": "month",
+        "from": "2027-02-01",
+        "to": "2027-02-28",
+        "approximate": true,
+        "label": "Feb 2027"
+      },
+      "verified_on": "2026-08-20"
+    },
+    {
+      "festival": "trieste",
+      "cycle": 2027,
+      "ordinal": 38
+    }
+  ],
+  "deadlines": [
+    {
+      "festival": "sundance",
+      "cycle": 2027,
+      "tier": "late",
+      "categories": [
+        "short"
+      ],
+      "closes": {
+        "precision": "day",
+        "from": "2026-09-15",
+        "to": "2026-09-15",
+        "approximate": false,
+        "time": "23:59",
+        "tz": "PT"
+      },
+      "fee": {
+        "amount": 90,
+        "currency": "USD"
+      },
+      "fee_unknown": false
+    },
+    {
+      "festival": "sundance",
+      "cycle": 2027,
+      "tier": "late",
+      "categories": [
+        "feature",
+        "documentary"
+      ],
+      "closes": {
+        "precision": "day",
+        "from": "2026-09-18",
+        "to": "2026-09-18",
+        "approximate": false
+      },
+      "fee": {
+        "amount": 125,
+        "currency": "USD",
+        "note": "early-career discount available"
+      },
+      "fee_unknown": false,
+      "note": "Final Late Deadline"
+    },
+    {
+      "festival": "sundance",
+      "cycle": 2027,
+      "tier": "late",
+      "categories": [
+        "short"
+      ],
+      "closes": {
+        "precision": "day",
+        "from": "2026-09-18",
+        "to": "2026-09-18",
+        "approximate": false
+      },
+      "fee": {
+        "amount": 90,
+        "currency": "USD"
+      },
+      "fee_unknown": false,
+      "note": "Late Deadline Shorts: U.S. Short Films"
+    },
+    {
+      "festival": "berlinale",
+      "cycle": 2027,
+      "ordinal": 77,
+      "categories": [],
+      "closes": {
+        "precision": "day",
+        "from": "2026-10-31",
+        "to": "2026-10-31",
+        "approximate": false
+      },
+      "fee_unknown": true
+    },
+    {
+      "festival": "trieste",
+      "cycle": 2027,
+      "ordinal": 38,
+      "tier": "regular",
+      "categories": [
+        "feature"
+      ],
+      "closes": {
+        "precision": "month",
+        "from": "2026-11-01",
+        "to": "2026-11-30",
+        "approximate": true,
+        "label": "late Nov 2026"
+      },
+      "fee_unknown": false
+    }
+  ],
+  "previous": [
+    {
+      "festival": "quiet-fest",
+      "cycle": 2026,
+      "ordinal": 11,
+      "tier": "regular",
+      "categories": [
+        "feature"
+      ],
+      "closes": {
+        "precision": "day",
+        "from": "2026-03-01",
+        "to": "2026-03-01",
+        "approximate": true,
+        "time": "23:59",
+        "tz": "PT",
+        "label": "1 Mar"
+      },
+      "fee": {
+        "amount": 40,
+        "currency": "USD",
+        "note": "student rate"
+      },
+      "fee_unknown": false,
+      "note": "Regular Deadline"
+    }
+  ],
+  "events": [
+    {
+      "festival": "quiet-fest",
+      "cycle": 2026,
+      "ordinal": 11,
+      "runs": {
+        "precision": "day",
+        "from": "2026-05-14",
+        "to": "2026-05-17",
+        "approximate": false
+      }
+    },
+    {
+      "festival": "sundance",
+      "cycle": 2027,
+      "runs": {
+        "precision": "day",
+        "from": "2027-01-21",
+        "to": "2027-01-31",
+        "approximate": false
+      }
+    }
+  ]
+}

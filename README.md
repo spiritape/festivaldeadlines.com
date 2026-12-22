@@ -1,4 +1,44 @@
 # festivaldeadlines.com
 
-The Festival Deadlines site: landing page, privacy policy and support page, served by
-GitHub Pages at https://festivaldeadlines.com. The app itself lives in the festivals repo.
+The Festival Deadlines website: search, filters, a month view and a page for each festival, plus
+the support and privacy pages the App Store listing links to. Browsing is free here; the watchlist,
+reminders, widgets and submission tracking are only in the paid iPhone app (Micah's choice,
+2026-12-21), so none of them belongs on this site.
+
+Built with Astro from the published feed, https://spiritape.github.io/festival-feed/deadlines.json.
+React runs only the home page's search, filters and month view.
+
+    npm install
+    npm run dev        # http://localhost:4321
+    npm test           # the rules, against the apps' own cases
+    npm run check      # types
+    npm run build      # into dist/
+
+`FEED_FILE=../festival-feed/deadlines.json` builds from a local copy of the feed.
+
+- **`src/lib/rules.ts` is a port of FestivalCore** (the festivals repo), which stays the original.
+  `test/fixtures/` holds copies of its `rule-cases.json` and `feed-sample.json`; the tests fail if
+  they fall behind the ones in `../festivals/festival-wheel/`.
+- **Logos load in the visitor's browser from each festival's own site**, never from here (the
+  festivals repo's ADR 0007). The few addresses that are Google's icon service show initials.
+- **A bad feed fails the build**, which leaves the last good site up.
+- Pages are built with the feed's date; day counts then follow the visitor's own today.
+
+## Hosting
+
+Live at https://festivaldeadlines.com since 2026-12-21. Cloudflare Workers (`festivaldeadlines` in
+Micah's account) builds every commit to `main`: `npm run build`, then `npx wrangler deploy`.
+`wrangler.jsonc` says what is served and `public/_headers` its headers.
+`.github/workflows/new-feed.yml` commits the feed's fingerprint when the feed changes, which is what
+rebuilds the site each day. https://festivaldeadlines.spiritapes.workers.dev is the same site,
+hidden from search engines.
+
+Set in Cloudflare's dashboard, not in this repo:
+
+- A Workers route, `festivaldeadlines.com/*`, sends the domain to the Worker. The domain's web DNS
+  records still name GitHub Pages, which is off; they only have to exist and be proxied for the
+  route to answer. The MX and TXT records are the hello@ email's.
+- Redirect rules send http and www to https://festivaldeadlines.com, and everything on
+  festivaldeadlines.app and filmfestivaldeadlines.app to the same path here.
+
+`/privacy/` and `/support/` must keep their addresses: the App Store listing uses them.

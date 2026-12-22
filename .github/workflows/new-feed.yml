@@ -1,0 +1,23 @@
+# Rebuilds the site when the published feed changes. It records the feed's fingerprint in a
+# commit, and Cloudflare builds every commit to main, so there is no key to keep.
+name: New feed
+on:
+  schedule: [{ cron: "17 * * * *" }]
+  workflow_dispatch:
+  push: { branches: [main] }
+permissions: { contents: write }
+concurrency: new-feed
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          curl -fsS --retry 3 https://spiritape.github.io/festival-feed/deadlines.json -o /tmp/feed.json
+          sha256sum /tmp/feed.json | cut -d' ' -f1 > feed-version.txt
+          git add feed-version.txt
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "New feed"
+          git push
