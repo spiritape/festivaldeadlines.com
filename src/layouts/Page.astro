@@ -1,0 +1,35 @@
+---
+import '@fontsource-variable/instrument-sans';
+import '@fontsource-variable/sofia-sans-condensed';
+import '../styles/site.css';
+interface Props { title: string; description: string; index?: boolean }
+const { title, description, index = true } = Astro.props;
+const url = new URL(Astro.url.pathname, Astro.site);
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{title}</title>
+  <meta name="description" content={description}>
+  {index ? <link rel="canonical" href={url}> : <meta name="robots" content="noindex">}
+  <meta property="og:title" content={title}>
+  <meta property="og:description" content={description}>
+  <meta property="og:url" content={url}>
+  <meta property="og:site_name" content="Festival Deadlines">
+  <meta name="theme-color" content="#25264f">
+  <link rel="icon" href="/favicon.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <slot name="head" />
+</head>
+<body>
+  <header class="bar"><a href="/"><img src="/apple-touch-icon.png" alt="" width="32" height="32">Festival Deadlines</a></header>
+  <main><slot /></main>
+  <footer class="foot">
+    <p>Dates and fees change. Check the festival’s own page before you submit.
+      Festival names and logos belong to the festivals; none of them runs or endorses this site.</p>
+    <nav><a href="/">All festivals</a><a href="/support/">Support</a><a href="/privacy/">Privacy</a></nav>
+  </footer>
+</body>
+</html>

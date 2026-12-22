@@ -1,0 +1,141 @@
+---
+import Page from '../../layouts/Page.astro';
+import white from '../../data/white-logos.json';
+import { loadFeed } from '../../lib/feed';
+import {
+  academySummary, closes, dayFull, daysBetween, daysLeft, detail, editionTitle, fee, initials, money, place, portalName, runs, undatedText, urgency,
+  type Deadline, type Feed, type Festival,
+} from '../../lib/rules';
+
+export async function getStaticPaths() {
+  const feed = await loadFeed();
+  return feed.festivals.map((f) => ({ params: { id: f.id }, props: { f, feed } }));
+}
+const { f, feed } = Astro.props as { f: Festival; feed: Feed };
+const today = feed.generated_on;
+const mine = <T extends { festival: string }>(xs: T[]) => xs.filter((x) => x.festival === f.id);
+const byClose = (a: Deadline, b: Deadline) => (a.closes.to < b.closes.to ? -1 : a.closes.to > b.closes.to ? 1 : 0);
+
+const deadlines = mine(feed.deadlines).sort(byClose);
+const previous = deadlines.length ? [] : mine(feed.previous).sort(byClose);
+const cycles = [...new Set([...deadlines, ...previous].map((d) => d.cycle))].sort((a, b) => a - b);
+const editions = cycles.map((cycle) => ({
+  cycle, info: mine(feed.editions).find((e) => e.cycle === cycle),
+  ordinal: [...deadlines, ...previous].find((d) => d.cycle === cycle)?.ordinal,
+  // One line per day and tier, its fees by Category beneath; what's still open comes first.
+  days: grouped([...deadlines, ...previous].filter((d) => d.cycle === cycle)),
+}));
+function grouped(ds: Deadline[]) {
+  const m = new Map<string, Deadline[]>();
+  for (const d of ds) {
+    const k = [d.closes.from, d.closes.to, d.closes.time, d.tier].join('|');
+    m.set(k, [...(m.get(k) ?? []), d]);
+  }
+  const all = [...m.values()];
+  const isOpen = (g: Deadline[]) => g[0].closes.to >= today;
+  return [...all.filter(isOpen), ...all.filter((g) => !isOpen(g))];
+}
+function range(g: Deadline[]) {
+  const known = g.flatMap((d) => d.fee ?? []);
+  if (!known.length || known.some((x) => x.currency !== known[0].currency)) return fee(g[0]);
+  const s = [...known].sort((a, b) => a.amount - b.amount);
+  return s[0].amount === s.at(-1)!.amount ? money(s[0]) : `${money(s[0])} to ${money(s.at(-1)!)}`;
+}
+const tierName = (d: Deadline) => (f.entry === 'invitation' ? 'By invitation' : d.tier ? d.tier[0].toUpperCase() + d.tier.slice(1) : 'Deadline');
+const events = mine(feed.events).filter((e) => e.runs);
+const ahead = events.filter((e) => e.runs!.to >= today).sort((a, b) => (a.runs!.from < b.runs!.from ? -1 : 1));
+const past = events.filter((e) => e.runs!.to < today).sort((a, b) => (a.runs!.from < b.runs!.from ? 1 : -1));
+const open = deadlines.filter((d) => d.closes.to >= today);
+const next = open.find((d) => d.closes.precision === 'day') ?? open[0];
+
+const where = place(f);
+const portal = portalName(f);
+const submit = f.submit ?? f.page;
+const facts = [
+  f.academy && ['Academy qualifying', academySummary(f.academy)],
+  f.bafta && ['BAFTA qualifying', 'On BAFTA’s short film list'],
+  f.moviemaker_year && ['MovieMaker Top 50', `Worth the Entry Fee, ${f.moviemaker_year}`],
+  portal && ['Submits through', portal],
+].filter(Boolean) as [string, string][];
+
+const status = next
+  ? `${next.tier ? next.tier[0].toUpperCase() + next.tier.slice(1) + ' deadline' : 'Deadline'}: ${closes(next.closes)}`
+  : undatedText({ festival: f, lastClosed: deadlines.at(-1) ?? previous.at(-1) });
+const description = `${f.name}${where ? `, ${where}` : ''}. ${status}. Submission deadlines, entry fees and festival dates.`;
+
+const show = ahead[0];
+const ld = show?.runs!.precision === 'day' && !show.runs!.approximate && where && {
+  '@context': 'https://schema.org', '@type': 'Event', name: `${f.name} ${show.cycle}`,
+  startDate: show.runs!.from, endDate: show.runs!.to, url: f.website,
+  location: { '@type': 'Place', name: f.city ?? where, address: where },
+};
+---
+<Page title={`${f.name}: deadlines and fees`} description={description}>
+  {ld && <script slot="head" is:inline type="application/ld+json" set:html={JSON.stringify(ld).replace(/</g, '\\u003c')} />}
+  <article class="festival">
+    <header class="hero">
+      <div>
+        <p class="back"><a href="/">All festivals</a></p>
+        <h1>{f.name}</h1>
+        {where && <p>{where}</p>}
+      </div>
+      <span class:list={["logo", white.includes(f.id) && "white"]} aria-hidden="true">{initials(f.name)}{f.logo && <img class="wait" src={f.logo} alt="" referrerpolicy="no-referrer">}</span>
+    </header>
+    <div class="body">
+      <div>
+        {editions.map((e) => (
+          <section class="edition">
+            <h2>{editionTitle(e.cycle, e.ordinal ?? e.info?.ordinal)}</h2>
+            {previous.length > 0 && <p class="note">These have closed. The next edition’s deadlines aren’t on record yet; last time’s are a guide to when to look.</p>}
+            <ul class="deadlines">
+              {e.days.map((g) => {
+                const d = g[0], n = daysBetween(today, d.closes.to), exact = d.closes.precision === 'day';
+                const lines = previous.length || g.length === 1 ? [] : g;
+                return (
+                  <li class={urgency(n)} data-closes={d.closes.to} data-exact={exact ? '' : undefined}>
+                    <div><b>{tierName(d)}</b><b class="left">{exact ? daysLeft(n) : n < 0 ? 'Closed' : ''}</b></div>
+                    <div><span>{closes(d.closes)}</span><span>{lines.length ? '' : range(g)}</span></div>
+                    {!lines.length && !previous.length && <small>{[detail(f, [], d.categories).replace('By invitation · ', ''), d.note].filter(Boolean).join('. ')}</small>}
+                    {lines.map((x) => <div class="fee"><small>{x.note?.replace(/^[^:]*\bdeadline\s*:\s*/i, '') || detail(f, [], x.categories)}</small><small>{fee(x)}</small></div>)}
+                  </li>
+                );
+              })}
+            </ul>
+            {e.info?.verified_on && <p class="fine">Last checked {dayFull(e.info.verified_on)}</p>}
+          </section>
+        ))}
+        {!editions.length && (
+          <section class="edition"><h2>Deadlines</h2>
+            <p class="note">{{ rolling: 'Rolling: it takes submissions any time.', none: 'No public call for entries.', invitation: 'By invitation.' }[f.entry] ?? 'No deadlines on record yet.'}</p>
+          </section>
+        )}
+      </div>
+      <aside>
+        <div class="links">
+          {submit && f.entry !== 'none' && submit !== f.website && <a class="go" href={submit} rel="noopener">{portal ? `Submit on ${portal}` : 'Submissions page'}</a>}
+          {f.website && <a href={f.website} rel="noopener">Festival website</a>}
+        </div>
+        <dl>
+          {ahead.map((e) => <div><dt>{e.cycle} festival</dt><dd>{runs(e.runs!)}</dd></div>)}
+          {past.slice(0, 2).map((e) => <div><dt>{e.cycle} festival</dt><dd>{runs(e.runs!)}</dd></div>)}
+          {facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
+        </dl>
+        <p class="fine">Want a reminder before it closes? That’s in the <a href="/#app">iPhone app</a>, coming soon.</p>
+      </aside>
+    </div>
+  </article>
+</Page>
+<script>
+  // Built once a day; the day counts follow the visitor's own today.
+  import { daysBetween, daysLeft, localToday, urgency } from '../../lib/rules';
+  const today = localToday();
+  // The logo shows once it has loaded; until then, or if the site refuses it, the initials do.
+  const img = document.querySelector<HTMLImageElement>('.hero .logo img');
+  const shown = () => img!.classList.toggle('wait', img!.naturalWidth < 2);
+  if (img?.complete) shown(); else img?.addEventListener('load', shown);
+  for (const li of document.querySelectorAll<HTMLElement>('[data-closes]')) {
+    const n = daysBetween(today, li.dataset.closes!);
+    li.className = urgency(n);
+    li.querySelector('.left')!.textContent = 'exact' in li.dataset ? daysLeft(n) : n < 0 ? 'Closed' : '';
+  }
+</script>
