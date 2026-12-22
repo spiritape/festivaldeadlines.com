@@ -1,6 +1,6 @@
 ---
 import Page from '../layouts/Page.astro';
-import Clock from '../components/Clock.astro';
+import HeaderClock from '../components/HeaderClock.astro';
 import Browse from '../components/Browse';
 import { forBrowsing, loadFeed } from '../lib/feed';
 import { dayFull } from '../lib/rules';
@@ -18,7 +18,7 @@ const feed = await loadFeed();
         <p class="tagline">The only list of festivals you actually need</p>
         <p>{feed.festivals.length} film festivals, updated {dayFull(feed.generated_on)}</p>
       </div>
-      <Clock />
+      <HeaderClock />
     </div>
   </Browse>
   <section class="app" id="app">
