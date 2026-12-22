@@ -48,7 +48,7 @@ small { font-size: 14px }
 .tabs { display: none }
 
 .lanes { display: grid; grid-template-columns: 1.4fr 1.12fr 1fr .92fr; min-height: 0 }
-.lane { --d: color-mix(in srgb, currentColor 86%, transparent); background: var(--k); overflow-y: auto; padding: 0 14px 40px; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, currentColor 30%, transparent) transparent }
+.lane { --d: color-mix(in srgb, currentColor 86%, transparent); background: var(--k); overflow: hidden auto; padding: 0 14px 40px; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, currentColor 30%, transparent) transparent }
 .lane h2 { position: sticky; top: 0; z-index: 1; background: var(--k); margin: 0 -4px; padding: 10px 8px 9px; font-size: 19px; font-weight: 800; letter-spacing: -.04em } :is(.lane h2, .lane h3) span { float: right; font-variant-numeric: tabular-nums }
 .lane h3 { margin: 0; padding: 30px 4px 9px; font-size: 16px; font-weight: 750 } h3 button { width: 100%; min-height: 40px; font-weight: 750 } h3 button::after { content: ' ▸' } h3 [aria-expanded=true]::after { content: ' ▾' }
 .lane.now { --k: var(--now) } .lane.soon { --k: var(--soon) } .lane.next { --k: var(--next) } .lane.later { --k: var(--later) }
