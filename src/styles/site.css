@@ -1,17 +1,19 @@
-/* A ledger in the iPhone app's indigo, light or dark as the device is. Indigo is for what can be
-   pressed; days left run from warm (closing) to cold (far off); gold is the Academy's. */
+/* Four lanes by how soon you must act: deep indigo, teal, sky, then almost nothing. Coral is kept
+   for what closes first. Light or dark as the device is. */
 :root {
   color-scheme: light dark;
-  --bg: light-dark(#fff, #10111f); --wash: light-dark(#f2f4fb, #181a2f); --line: light-dark(#e2e5f0, #282a44);
-  --ink: light-dark(#17182c, #f1f1f6); --dim: light-dark(#5b5d78, #a6a8c2);
-  --hot: light-dark(#4346b4, #aab0ff); --go: light-dark(#4346b4, #5b5fd6); --on: light-dark(#e8eaff, #282b57); --bar: light-dark(#c3c8e6, #3b3e6c);
-  --deep: #25264f; --gold: #f0cd84; --pale: #d3d4ea; --dearer: light-dark(#a34700, #ffb163);
+  --bg: light-dark(#fff, #10111f); --wash: light-dark(#eef2fa, #1a1c33); --line: light-dark(#dfe4f0, #2b2d49);
+  --ink: light-dark(#15172f, #f2f3f9); --dim: light-dark(#555a78, #a9adc8);
+  --hot: light-dark(#4346b4, #aab0ff); --go: light-dark(#4346b4, #5b5fd6); --on: light-dark(#e3e7ff, #2b2f60); --bar: light-dark(#c3c8e6, #3b3e6c);
+  --coral: light-dark(#dd3347, #ff7f7c); --dearer: light-dark(#a34700, #ffb163);
+  --now: light-dark(#2d2f7c, #2b2d72); --soon: light-dark(#0f6b76, #0f5660); --next: light-dark(#b5e0f5, #1b3f60); --later: light-dark(#eef2fa, #181a2f);
+  --deep: #25264f; --gold: #f0cd84; --pale: #d3d4ea;
   --side: max(5vw, 16px); --wide: max(var(--side), calc((100vw - 1080px) / 2));
-  --top: 76px; --row: 40px;
+  --top: 76px;
 }
 * { box-sizing: border-box; min-width: 0 }
 html { scrollbar-color: var(--bar) transparent; -webkit-text-size-adjust: 100% }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 'IBM Plex Sans Variable', system-ui, sans-serif; overflow-x: clip }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 'Onest Variable', system-ui, sans-serif; overflow-x: clip }
 h1, h2 { line-height: 1.1; margin: 0; letter-spacing: -.02em; font-weight: 700; text-wrap: balance }
 a { color: inherit; text-underline-offset: .18em }
 button, input, select { font: inherit; color: inherit }
@@ -22,92 +24,75 @@ button { cursor: pointer; border: 0; background: none; padding: 0; text-align: l
 small { font-size: 14px }
 
 /* ---------- The header, on every page */
-.top { background: var(--deep); color: #fff; display: flex; align-items: center; gap: 24px; min-height: var(--top); padding: 0 20px }
+.top { background: var(--bg); display: flex; align-items: center; gap: 24px; min-height: var(--top); padding: 0 20px }
 .brand { display: flex; align-items: center; gap: 12px; flex: none } .brand > div:first-child { width: 88px; flex: none }
 .brand > :last-child { text-decoration: none; line-height: 1.25 }
-.brand :is(h1, b) { display: block; font-size: 23px; font-weight: 700; letter-spacing: -.02em; line-height: 1.15 }
-.brand :is(p, span) { margin: 1px 0 0; font-size: 14px; color: var(--pale) }
+.brand :is(h1, b) { display: block; font-size: 25px; font-weight: 800; letter-spacing: -.045em; line-height: 1.1 }
+.brand :is(p, span) { margin: 2px 0 0; font-size: 14px; color: var(--dim) }
 .top .all { margin-left: auto; font-weight: 600; padding-block: 12px; white-space: nowrap }
-.top :focus-visible { outline-color: var(--gold) }
-.search { flex: 0 1 440px; display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 12px; margin-left: auto; border-radius: 8px; background: var(--bg); color: var(--ink) }
-.search:focus-within { box-shadow: 0 0 0 3px var(--gold) }
+.search { flex: 0 1 400px; display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 14px; margin-left: auto; border-radius: 14px; background: var(--wash) } .search ~ .all { margin: 0 }
+.search:focus-within { box-shadow: 0 0 0 2px var(--hot) }
 .search svg { width: 18px; flex: none; fill: none; stroke: var(--dim); stroke-width: 2; stroke-linecap: round }
 .search input { flex: 1; height: 42px; border: 0; background: none; outline: 0; font-size: 16px } .search input::placeholder { color: var(--dim); opacity: 1 }
-.search kbd { font: 600 13px/22px 'IBM Plex Sans Variable', sans-serif; width: 22px; text-align: center; border: 1px solid var(--line); border-radius: 5px; color: var(--dim) } .search:focus-within kbd { display: none }
-.adjust { display: none }
+.search kbd { font: 600 13px/22px 'Onest Variable', sans-serif; width: 22px; text-align: center; border-radius: 5px; background: var(--bg); color: var(--dim) } .search:focus-within kbd { display: none }
 
-/* ---------- The home page */
-.ledger { display: grid; grid-template-columns: 240px minmax(0, 1fr) }
-.ledger .top { grid-column: 1 / -1; position: sticky; top: 0; z-index: 5 }
-.facets { position: sticky; top: var(--top); align-self: start; height: calc(100dvh - var(--top)); overflow-y: auto; scrollbar-width: thin; padding: 14px 12px 24px; background: var(--wash); border-right: 1px solid var(--line) }
-.facets > p { margin: 0 8px 10px; min-height: 28px; display: flex; justify-content: space-between; align-items: center; font-size: 17px }
-.facets > p button, .brief button { font-size: 15px; font-weight: 600; color: var(--hot); text-decoration: underline; text-underline-offset: .18em }
-fieldset { border: 0; margin: 0 0 14px; padding: 0 } legend { padding: 0 8px 3px; font-size: 14px; font-weight: 600; color: var(--dim) }
-fieldset label { display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 0 8px; border-radius: 6px; font-size: 15px; font-weight: 500; cursor: pointer }
-fieldset label:hover { background: var(--on) } fieldset label:has(:checked) { font-weight: 650 } fieldset .none { color: var(--dim) }
-fieldset i { margin-left: auto; font-style: normal; font-weight: 400; font-size: 14px; color: var(--dim); font-variant-numeric: tabular-nums }
-input[type=checkbox] { appearance: none; -webkit-appearance: none; flex: none; width: 17px; height: 17px; margin: 0; border: 1.5px solid light-dark(#7d80a3, #7478a3); border-radius: 4px; background: var(--bg); cursor: pointer }
-input[type=checkbox]:checked { border-color: var(--go); background: var(--go) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m3.5 8.2 3 3 6-6.4' fill='none' stroke='white' stroke-width='2.4'/%3E%3C/svg%3E") center / 16px }
-.fees input { display: block; width: calc(100% - 16px); height: 30px; margin: 0 8px; accent-color: var(--hot) }
-.fees p { margin: 0 8px; font-size: 14px; line-height: 1.35; color: var(--dim) } .fees p b { color: var(--ink) }
+/* ---------- The home page: the lanes fill the screen and scroll on their own; the rest of the page is below */
+.home { height: 100dvh; min-height: 520px; display: grid; grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr) }
+.sieve { display: flex; align-items: center; gap: 2px 14px; padding: 0 20px 8px; overflow-x: auto; scrollbar-width: none } .sieve > * { flex: none } .sieve::-webkit-scrollbar { display: none }
+.sieve p { margin: 0; font-weight: 700; min-width: 100px } .sieve span { display: flex; gap: 2px } .sieve span + span { border-left: 1px solid var(--line); padding-left: 12px }
+.sieve button, .sieve select { height: 38px; padding: 0 11px; border: 0; border-radius: 11px; background: none; font-weight: 550; font-size: 15px; white-space: nowrap } .sieve select { field-sizing: content } .sieve option { background: var(--bg); color: var(--ink) }
+.sieve [aria-pressed=true], .sieve .on { background: var(--go); color: #fff } .sieve .clear { padding: 0; color: var(--hot); font-weight: 650; text-decoration: underline }
+@media (hover: hover) { .sieve button:not([aria-pressed=true], .clear):hover, .sieve select:not(.on):hover { background: var(--wash) } }
+.sieve :focus-visible, .tabs :focus-visible { outline-offset: -3px }
+.tabs { display: none }
 
-/* The year: a bar a month, pressed or dragged. */
-.over { position: sticky; top: var(--top); z-index: 3; background: var(--bg); height: 58px }
-.year { display: flex; align-items: flex-end; height: 58px; padding: 0 10px; cursor: ew-resize; touch-action: none; user-select: none; -webkit-user-select: none }
-.year:focus-visible { outline-offset: -3px }
-.year span { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 2px; padding-bottom: 6px; font-size: 14px; font-weight: 550; line-height: 1.3 }
-.year i { width: calc(100% - 3px); background: var(--bar); border-radius: 2px 2px 0 0 } .year span:hover i { background: light-dark(#9499cf, #5a5e9c) }
-.year .none { color: var(--dim) } .year .on { color: var(--hot); font-weight: 700 } .year .on i { background: var(--hot) }
-.year-off { margin: 0; height: 58px; padding: 0 18px; display: flex; align-items: center } .year-off button { min-height: 44px; font-weight: 600; font-size: 15px; color: var(--hot) }
-.brief { display: none }
+.lanes { display: grid; grid-template-columns: 1.4fr 1.12fr 1fr .92fr; min-height: 0 }
+.lane { --d: color-mix(in srgb, currentColor 78%, transparent); background: var(--k); overflow-y: auto; padding: 0 14px 40px; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, currentColor 30%, transparent) transparent }
+.lane h2 { position: sticky; top: 0; z-index: 1; background: var(--k); margin: 0 -4px; padding: 15px 8px 11px; font-size: 21px; font-weight: 800; letter-spacing: -.04em } :is(.lane h2, .lane h3) span { float: right; font-variant-numeric: tabular-nums }
+.lane h3 { margin: 0; padding: 30px 4px 9px; font-size: 16px; font-weight: 750 } h3 button { width: 100%; min-height: 40px; font-weight: 750 } h3 button::after { content: ' ▸' } h3 [aria-expanded=true]::after { content: ' ▾' }
+.lane.now { --k: var(--now); color: #fff } .lane.soon { --k: var(--soon); --d: #ffffffd9; color: #fff } .lane.next { --k: var(--next) } .lane.later { --k: var(--later) }
+.nothing { margin: 0; padding: 12px 4px; font-weight: 550 }
 
-.sheet-of table { width: 100%; table-layout: fixed; border-spacing: 0; font-variant-numeric: tabular-nums }
-.sheet-of :is(th, td) { text-align: left; padding: 0 8px; font-weight: 400 }
-thead th { position: sticky; top: calc(var(--top) + 58px); z-index: 2; height: 36px; background: var(--bg); border-block: 1px solid var(--line); border-bottom: 1px solid var(--bar); font-size: 14px }
-.sheet-of thead th { font-weight: 650; white-space: nowrap } thead button { width: 100%; height: 34px; font-weight: 650 } thead button:hover { color: var(--hot) }
-thead [aria-sort] button { color: var(--hot) } thead [aria-sort=ascending] button::after { content: ' ↑' } thead [aria-sort=descending] button::after { content: ' ↓' }
-.sheet-of .group th { height: 48px; padding: 15px 0 0 18px; font-size: 18px; font-weight: 700; letter-spacing: -.01em; border-bottom: 1px solid var(--line) }
-.group span { font-weight: 400; color: var(--dim) } .group button { min-height: 32px; font-weight: 600; font-size: 16px; color: var(--dim) } .group button::after { content: ' ▸' } .group [aria-expanded=true]::after { content: ' ▾' }
-.sheet-of td { height: var(--row); border-bottom: 1px solid var(--line); font-stretch: 86%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
-tr[data-id] { cursor: pointer; scroll-margin: 190px 0 60px } @media (hover: hover) { tr[data-id]:hover td { background: var(--wash) } } tr.on td { background: var(--on) }
-.sheet-of .closes { width: 78px; padding-left: 18px } .days { width: 66px } td.days { padding: 0 4px } .sheet-of .fee, .sheet-of .next { width: 92px; text-align: right } .sheet-of th.next button, .sheet-of th.fee button { text-align: right }
-.sheet-of .place { width: 24% } td.place { color: var(--dim) } .sheet-of .runs { width: 112px; padding-left: 20px }
-.sheet-of .next { padding-right: 16px; width: 100px } .sheet-of td.next { color: var(--dearer); font-weight: 600 } td.next:not(:empty)::before { content: '↑ ' }
-.sheet-of .undated .fee { color: var(--dim); padding-right: 16px }
-.fest a { display: flex; align-items: center; gap: 10px; height: 39px; text-decoration: none; font-stretch: 100% } .fest a > span:last-child { display: flex; align-items: center }
-.fest b { font-weight: 600; font-size: 15.5px; overflow: hidden; text-overflow: ellipsis } .fest b .narrow, .fest small { display: none }
-.fest a:focus-visible { outline-offset: -3px }
-.statuette { flex: none; width: 7px; height: 14px; margin-left: 7px; fill: light-dark(#b98710, #e8c475) }
+.card { display: grid; grid-template: "lg what em" / auto minmax(0, 1fr) auto; gap: 0 12px; align-items: center; text-decoration: none; font-variant-numeric: tabular-nums; scroll-margin: 60px 0 20px }
+.card .logo { grid-area: lg } .card em { grid-area: em; font-style: normal; font-weight: 750; text-align: right; letter-spacing: -.02em; white-space: nowrap } .what { grid-area: what }
+.card strong { display: block; font-weight: 650; line-height: 1.2; letter-spacing: -.015em; overflow-wrap: anywhere } .card small { display: block; margin-top: 3px; line-height: 1.35; color: var(--d) } .card i { font-style: normal }
+.statuette { width: 7px; height: 14px; margin-left: 6px; vertical-align: -2px; fill: currentColor }
+.card:focus-visible { outline-color: currentColor; outline-offset: -3px }
+@media (hover: hover) { .card:hover strong { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .14em } }
 
-/* Days left: the nearer, the warmer. */
-.days b, .chip { display: block; border-radius: 6px; height: 28px; line-height: 28px; text-align: center; font-weight: 700; font-stretch: 86%; background: var(--wash) }
-.sheet-of .now, .chip.now { background: #d6293e; color: #fff } .sheet-of .soon, .chip.soon { background: #ff9a4d; color: #17182c }
-.sheet-of .fortnight, .chip.fortnight { background: #f6cf60; color: #17182c } .sheet-of .month, .chip.month { background: light-dark(#a9e2de, #1f6d75) } .sheet-of .later, .chip.later { background: light-dark(#e2e6fb, #2a2d55) }
+.now .card { grid-template: "lg em" "what what" / 68px minmax(0, 1fr); gap: 12px 14px; margin-bottom: 9px; padding: 16px 18px; border-radius: 22px; background: light-dark(#fff, #171936); color: var(--ink) }
+.now .logo { width: 68px; height: 68px; border-radius: 18px; font-size: 22px } .now em { font-size: clamp(32px, 3.3vw, 52px); font-weight: 850; letter-spacing: -.06em; line-height: 1; color: var(--coral) }
+.now strong { font-size: clamp(19px, 1.6vw, 24px); font-weight: 750; letter-spacing: -.035em; line-height: 1.1 } .now small { font-size: 15px; margin-top: 5px } .when b { color: var(--ink); font-weight: 650 }
+.card .more { display: flex; flex-wrap: wrap; gap: 0 14px } .now .more { justify-content: space-between } .now .fee { color: var(--ink); font-weight: 700 } .now .fee i { color: var(--dearer) }
+.card .lists { display: flex; flex-wrap: wrap; gap: 6px } .now .lists { margin-top: 9px } .lists span { padding: 2px 9px; border-radius: 8px; background: var(--on); color: var(--hot); font-weight: 600; font-size: 14px }
+.soon .card { margin-bottom: 6px; padding: 11px 13px; border-radius: 16px; background: #ffffff1c } .soon .logo { width: 46px; height: 46px; border-radius: 13px } .soon em { font-size: 19px } .soon .fee { font-weight: 650; color: #fff }
+.next .card { padding: 9px 4px; border-top: 1px solid color-mix(in srgb, currentColor 16%, transparent) } .next .logo { width: 34px; height: 34px; border-radius: 10px } .next strong { font-size: 15.5px } .next .fee { font-weight: 600 }
+.later .card { grid-template: "what em" / minmax(0, 1fr) auto; padding: 8px 4px; border-top: 1px solid var(--line) } .later .logo { display: none } .later strong { font-size: 15.5px; font-weight: 600 } .later em { font-size: 15px; font-weight: 600; align-self: start }
+.now .on { box-shadow: 0 0 0 4px var(--gold) } .soon .on { background: #ffffff45 } :is(.next, .later) .on { background: color-mix(in srgb, var(--go) 16%, transparent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--go) 16%, transparent) }
+
+/* Days left elsewhere wear their lane's colour. */
+.chip { display: block; border-radius: 9px; height: 28px; line-height: 28px; text-align: center; font-weight: 700; font-size: 15px; background: var(--wash) }
+.chip.now { background: #ff7370; color: #15172f } .chip.soon { background: var(--soon); color: #fff } .chip.next { background: var(--next) } .chip.later { background: var(--on) }
 .closed { color: var(--dim) }
 
-.logo { position: relative; display: grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 6px; overflow: hidden; background: var(--on); color: var(--hot); font-weight: 700; font-size: 11px }
+.logo { position: relative; display: grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 6px; overflow: hidden; background: light-dark(#e3e7ff, #2b2f60); color: var(--hot); font-weight: 700; font-size: 14px }
 .logo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #fff } .logo img.wait { opacity: 0 } .logo.white img { background: var(--deep) }
+.go { min-height: 46px; padding: 0 20px; border-radius: 12px; background: var(--go); color: #fff; font-weight: 650 }
 
-.nothing { padding: 64px 18px; max-width: 460px } .nothing h2 { font-size: 26px } .nothing p { margin: 8px 0 18px; color: var(--dim) }
-.nothing button, .go { min-height: 46px; padding: 0 20px; border-radius: 7px; background: var(--go); color: #fff; font-weight: 650 }
-
-/* One festival, beside the table; on a phone, over its lower part. */
+/* One festival, beside the lanes; on a phone, over its lower part. */
 .shade { display: none }
-.pane { position: fixed; z-index: 4; right: 0; top: var(--top); bottom: 0; width: 400px; overflow-y: auto; overscroll-behavior: contain; background: var(--bg); border-left: 1px solid var(--line); box-shadow: -14px 0 34px #0a0b1a2e; padding: 24px 24px 32px }
+.pane { position: fixed; z-index: 4; right: 0; top: 0; bottom: 0; width: 420px; overflow-y: auto; overscroll-behavior: contain; background: var(--bg); border-left: 1px solid var(--line); box-shadow: -14px 0 34px #0a0b1a2e; padding: 24px 24px 32px }
 .pane .x { position: absolute; right: 10px; top: 10px; width: 44px; height: 44px; display: grid; place-items: center } .x svg { width: 18px; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round }
 .pane header { display: flex; gap: 14px; align-items: center; padding-right: 34px } .pane .logo { width: 60px; height: 60px; border-radius: 13px; font-size: 21px; box-shadow: 0 0 0 1px var(--line) }
 .pane h2 { font-size: 22px; overflow-wrap: anywhere } .pane header p { margin: 3px 0 0; font-size: 15px; color: var(--dim) }
 .pane ol { list-style: none; margin: 20px 0 0; padding: 0; border-top: 1px solid var(--bar) }
 .pane li { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 12px; align-items: start; padding: 11px 0; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums } .pane li b { font-weight: 650 } .pane li small { display: block; color: var(--dim); line-height: 1.35 }
 .pane .known { margin: 20px 0 0; padding: 14px 0; border-block: 1px solid var(--line); border-top: 1px solid var(--bar); font-weight: 600 }
-.pane .fact { margin: 12px 0 0; display: flex; justify-content: space-between; gap: 18px; font-size: 15px; color: var(--dim) } .fact b { color: var(--ink); font-weight: 600; text-align: right }
-.links { display: flex; flex-wrap: wrap; gap: 10px } .links a { flex: 1 1 130px; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; padding: 0 14px; border-radius: 7px; font-weight: 650; text-decoration: none; text-align: center; box-shadow: inset 0 0 0 1.5px var(--ink) } .links .go { box-shadow: none; flex-basis: 212px } .links a:hover { background: var(--ink); color: var(--bg) }
+.pane .fact { margin: 12px 0 0; display: flex; justify-content: space-between; gap: 18px; font-size: 15px; color: var(--dim) } .fact { white-space: nowrap } .fact b { white-space: normal; color: var(--ink); font-weight: 600; text-align: right }
+.links { display: flex; flex-wrap: wrap; gap: 10px } .links a { flex: 1 1 130px; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; padding: 0 14px; border-radius: 7px; font-weight: 650; text-decoration: none; text-align: center; box-shadow: inset 0 0 0 1.5px var(--ink) } .links .go { box-shadow: none; flex-basis: 236px } .links a:hover { background: var(--ink); color: var(--bg) }
 .pane .links { margin-top: 22px }
-@media (prefers-reduced-motion: no-preference) { .pane { animation: slide .13s cubic-bezier(.2, .8, .2, 1) } } @keyframes slide { from { transform: translateX(24px); opacity: .3 } }
-
-.sheet { width: 100%; max-width: 560px; max-height: 88dvh; margin: auto auto 0; padding: 0; border: 0; border-radius: 18px 18px 0 0; background: var(--bg); color: var(--ink) } .sheet::backdrop { background: #0a0b1ab0 }
-.sheet > div { padding: 20px 12px 0 } .sheet label { min-height: 44px; font-size: 16px } .sheet .fees input { height: 40px }
-.done { position: sticky; bottom: 0; display: flex; gap: 10px; margin: 0; padding: 10px 8px max(16px, env(safe-area-inset-bottom)); background: var(--bg) } .done button { flex: 1; min-height: 48px; text-align: center; font-weight: 650 }
+.pane.left { right: auto; left: 0; border: 0; border-right: 1px solid var(--line); box-shadow: 14px 0 34px #0a0b1a2e }
+@media (prefers-reduced-motion: no-preference) { .pane.left { --x: -24px } .pane { animation: slide .13s cubic-bezier(.2, .8, .2, 1) } } @keyframes slide { from { transform: translateX(var(--x, 24px)); opacity: .3 } }
 
 /* ---------- Everything after the table, and the other pages */
 .app { position: relative; z-index: 1; padding: 40px var(--wide); background: var(--deep); color: #fff; display: flex; gap: 24px; align-items: center }
@@ -126,33 +111,21 @@ tr[data-id] { cursor: pointer; scroll-margin: 190px 0 60px } @media (hover: hove
 dl { margin: 20px 0; border-top: 1px solid var(--bar) } dl div { padding: 10px 0; border-bottom: 1px solid var(--line) } dt { font-size: 14px; color: var(--dim) } dd { margin: 0; font-weight: 600 }
 .prose { padding: 44px var(--wide) 72px } .prose h1 { font-size: clamp(34px, 5vw, 50px); letter-spacing: -.035em } .prose h2 { font-size: 22px; margin-top: 32px } .prose p { max-width: 66ch; margin: 10px 0 0 }
 
-/* ---------- Narrower: the least needed columns step aside, never a sideways scroll */
-/* A stood-aside column keeps its place at no width, so the month headings still span the table. */
-@media (max-width: 1380px) { .fest b .wide { display: none } .fest b .narrow { display: inline } }
-@media (max-width: 1240px) { .sheet-of .runs { width: 0; padding: 0; font-size: 0; visibility: hidden } }
-@media (max-width: 1000px) { .sheet-of .place { width: 0; padding: 0; font-size: 0; visibility: hidden } }
-@media (max-width: 760px) {
-  :root { --top: 64px }
-  .top { gap: 10px 12px; padding: 0 14px } .brand { gap: 10px } .brand > div:first-child { width: 68px } .brand :is(h1, b) { font-size: 20px } .brand :is(p, span) { font-size: 13px }
-  .ledger { display: block }
-  /* The name scrolls away; the year stays. */
-  .ledger .top { position: static; flex-wrap: wrap; padding-block: 8px 12px } .ledger .brand { flex: 1 0 100% } .ledger .brand p { display: block }
+/* ---------- Narrower */
+@media (max-width: 1100px) { .home .brand p, .home .top .all { display: none } :is(.next, .later) em { font-size: 14.5px } .next .logo { display: none } .next .card { grid-template: "what em" / minmax(0, 1fr) auto; align-items: start } .soon .card { grid-template: "lg em" "what what" / 40px minmax(0, 1fr); gap: 8px 11px } .soon .logo { width: 40px; height: 40px } }
+/* A phone shows one lane at a time, and swipes between them. */
+@media (max-width: 860px) {
+  .top { gap: 4px 12px; padding: 0 14px; position: relative; min-height: 64px } .brand { gap: 10px } .brand > div:first-child { width: 68px } .brand :is(h1, b) { font-size: 21px } .brand :is(p, span) { font-size: 13px }
+  .home { grid-template-rows: auto auto auto minmax(0, 1fr) } .home .top { flex-wrap: wrap; padding-block: 6px 6px } .home .brand { flex: 1 0 100% } .home .brand p { display: block }
   .search { flex: 1; margin: 0 } .search kbd { display: none }
-  /* On the other pages the way back takes the tagline's place. */
-  .brand > a { padding-bottom: 19px } .brand > a span { display: none } .top .all { position: absolute; left: 92px; top: 26px; padding: 8px 0; font-size: 14px; font-weight: 500 }
-  .adjust { display: flex; align-items: center; gap: 7px; height: 44px; padding: 0 14px; border-radius: 8px; font-weight: 600; box-shadow: inset 0 0 0 1.5px #ffffff8c } .adjust b { display: grid; place-items: center; min-width: 21px; height: 21px; border-radius: 11px; background: var(--gold); color: var(--deep); font-size: 13px }
-  .facets, .sheet-of thead { display: none }
-  .over { top: 0; height: auto; border-bottom: 1px solid var(--bar) } .year { height: 52px; padding: 0 6px } .year span { font-size: 13px } .year i { max-width: none } .year-off { display: none }
-  .brief { display: flex; align-items: center; gap: 12px; margin: 0; padding: 0 14px; height: 40px; font-size: 15px; border-top: 1px solid var(--line) } .brief label { margin-left: auto; color: var(--dim) } .brief select { height: 38px; border: 0; background: none; font-weight: 600; color: var(--ink) } .brief button { min-height: 38px }
-  .sheet-of table, .sheet-of tbody { display: block } .sheet-of .group { display: block } .sheet-of .group th { display: block; height: auto; padding: 18px 14px 7px }
-  tr[data-id] { display: grid; grid-template-columns: 50px minmax(0, 1fr) auto; align-items: center; gap: 0 11px; padding: 0 14px; min-height: 62px; border-bottom: 1px solid var(--line); scroll-margin: 110px 0 50vh; content-visibility: auto; contain-intrinsic-size: auto 62px }
-  .sheet-of td { display: none; height: auto; visibility: visible; border: 0; padding: 0; background: none !important } .sheet-of td.days, .sheet-of td.fest { display: block; width: auto } .sheet-of td.fee { display: block; width: auto; font-weight: 600 } tr.on { background: var(--on) }
-  .days b { height: 34px; line-height: 34px; font-size: 17px } .days b.now { font-size: 15px }
-  .fest a { height: auto; padding: 9px 0; gap: 11px } .fest a > span:last-child { display: block; white-space: normal } .fest .logo { width: 34px; height: 34px; border-radius: 8px; font-size: 13px }
-  .fest b { font-size: 16px; line-height: 1.25 } .fest b .wide { display: none } .fest b .narrow { display: inline } .fest small { display: block; color: var(--dim); line-height: 1.35; margin-top: 1px } .statuette { display: inline-block; vertical-align: -1px }
-  tr.undated { grid-template-columns: minmax(0, 1fr) } .undated td.days, .undated td.fee { display: none !important }
+  .brand > a { padding-bottom: 19px } .brand > a span { display: none } .top > .brand + .all { position: absolute; left: 92px; top: 26px; padding: 8px 0; font-size: 14px; font-weight: 500 }
+  .sieve { padding: 0 14px 6px } .sieve p { min-width: 0 } .sieve button, .sieve select { height: 42px }
+  .tabs { display: grid; grid-template-columns: repeat(4, 1fr) } .tabs button { height: 54px; text-align: center; font-weight: 700; font-size: 14px; line-height: 1.2 } .tabs b { display: block; font-size: 17px; font-weight: 800 }
+  .tabs .now { background: var(--now); color: #fff } .tabs .soon { background: var(--soon); color: #fff } .tabs .next { background: var(--next) } .tabs .later { background: var(--later) } .tabs [aria-pressed=true] { box-shadow: inset 0 -5px var(--coral) } .tabs .soon[aria-pressed=true] { box-shadow: inset 0 -5px #fff }
+  .lanes { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none } .lanes::-webkit-scrollbar { display: none } .lane { flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; padding-top: 12px } .lane h2 { display: none }
+  .now em { font-size: 42px } .now strong { font-size: 21px } .soon .card { grid-template: "lg what em" / auto minmax(0, 1fr) auto; align-items: center; gap: 0 12px } .soon em { font-size: 18px } .next .logo { display: grid } .next .card { grid-template: "lg what em" / auto minmax(0, 1fr) auto; align-items: center } :is(.next, .later) em { font-size: 15.5px }
   .shade { display: block; position: fixed; inset: 0; z-index: 6; background: #0a0b1a99 }
-  .pane { z-index: 7; inset: auto 0 0; width: auto; max-height: 82dvh; border: 0; border-radius: 18px 18px 0 0; padding: 20px 16px max(22px, env(safe-area-inset-bottom)) } @keyframes slide { from { transform: translateY(40px); opacity: .3 } }
+  .pane, .pane.left { z-index: 7; inset: auto 0 0; width: auto; max-height: 82dvh; border: 0; border-radius: 22px 22px 0 0; padding: 20px 16px max(22px, env(safe-area-inset-bottom)) } @keyframes slide { from { transform: translateY(40px); opacity: .3 } }
   .hero { padding-block: 26px 22px; gap: 16px } .hero p { font-size: 16px } .body { grid-template-columns: minmax(0, 1fr); gap: 30px; padding-top: 22px }
   .deadlines li { padding-left: 0; padding-top: 48px } .deadlines .chip { top: 12px }
   .app { align-items: flex-start }

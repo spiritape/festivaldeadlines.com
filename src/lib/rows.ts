@@ -1,7 +1,7 @@
-// The table on the home page: one row per festival, what each filter would leave, and how the
-// columns sort. The rules themselves stay in rules.ts, the port the apps share.
+// The lanes on the home page: one row per festival, what the filters leave, and which lane each
+// belongs in. The rules themselves stay in rules.ts, the port the apps share.
 import {
-  byDeadline, deck, isUS, noFilters, rowFee, urgency,
+  byDeadline, deck, isUS, noFilters, rowFee,
   type Day, type Entry, type Fee, type Feed, type FeedDate, type Festival, type Filters, type Undated,
 } from './rules';
 
@@ -68,21 +68,11 @@ export const only = (t: Table, f: Filters, maxFee?: number): Table => {
 };
 export const size = (t: Table) => new Set([...t.ahead, ...t.undated, ...t.past].map((r) => r.f.id)).size;
 
-export const SORTS = ['closes', 'name', 'place', 'fee', 'next', 'runs'] as const;
-export type Sort = (typeof SORTS)[number];
-const KEY: Record<Sort, (r: Row) => string | number | undefined> = {
-  closes: (r) => r.entry?.closes, name: (r) => fold(r.f.name),
-  place: (r) => (r.f.country ? fold([r.f.country, r.f.region, r.f.city].filter(Boolean).join(' ')) : undefined),
-  fee: (r) => r.fee?.amount, next: (r) => r.next?.amount, runs: (r) => r.runs?.from,
-};
-/** Rows without a value go last whichever way the column runs; ties keep the soonest first. */
-export function sorted(rows: Row[], by: Sort, down: boolean): Row[] {
-  const key = KEY[by];
-  return rows.map((r) => [key(r), r] as const).sort(([a], [b]) => {
-    if (a === undefined || b === undefined) return +(a === undefined) - +(b === undefined);
-    return (a < b ? -1 : a > b ? 1 : 0) * (down ? -1 : 1);
-  }).map(([, r]) => r);
-}
-
-/** How loudly the days left are shown: the apps' urgencies, with the calm end drawn out. */
-export const heat = (n: number) => (n > 6 ? (n <= 14 ? 'fortnight' : n <= 30 ? 'month' : 'later') : urgency(n));
+/** The lanes, by days left. The same four colour a deadline wherever it appears. */
+export const LANES = [
+  { id: 'now', name: 'Next 10 days', short: '10 days', to: 10 },
+  { id: 'soon', name: 'Within 3 weeks', short: '3 weeks', to: 21 },
+  { id: 'next', name: 'Within 6 weeks', short: '6 weeks', to: 42 },
+  { id: 'later', name: 'Later', short: 'Later', to: Infinity },
+] as const;
+export const lane = (daysLeft: number) => (daysLeft < 0 ? 'closed' : LANES.find((l) => daysLeft <= l.to)!.id);

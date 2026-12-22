@@ -2,7 +2,7 @@
 import Page from '../../layouts/Page.astro';
 import white from '../../data/white-logos.json';
 import { loadFeed } from '../../lib/feed';
-import { heat } from '../../lib/ledger';
+import { lane } from '../../lib/rows';
 import {
   academySummary, closes, dayFull, daysBetween, daysLeft, detail, editionTitle, fee, initials, money, place, portalName, runs, undatedText,
   type Deadline, type Feed, type Festival,
@@ -93,7 +93,7 @@ const ld = show?.runs!.precision === 'day' && !show.runs!.approximate && where &
                 const lines = previous.length || g.length === 1 ? [] : g;
                 return (
                   <li data-closes={d.closes.to} data-exact={exact ? '' : undefined}>
-                    <b class:list={['chip', heat(n)]}>{exact ? daysLeft(n) : n < 0 ? 'Closed' : 'Open'}</b>
+                    <b class:list={['chip', lane(n)]}>{exact ? daysLeft(n) : n < 0 ? 'Closed' : 'Open'}</b>
                     <div><b>{closes(d.closes)}</b><b>{lines.length ? '' : range(g)}</b></div>
                     <div><span>{tierName(d)}</span></div>
                     {!lines.length && !previous.length && <small>{[detail(f, [], d.categories).replace('By invitation · ', ''), d.note].filter(Boolean).join('. ')}</small>}
@@ -128,7 +128,7 @@ const ld = show?.runs!.precision === 'day' && !show.runs!.approximate && where &
 </Page>
 <script>
   // Built once a day; the day counts follow the visitor's own today.
-  import { heat } from '../../lib/ledger';
+  import { lane } from '../../lib/rows';
   import { daysBetween, daysLeft, localToday } from '../../lib/rules';
   const today = localToday();
   // The logo shows once it has loaded; until then, or if the site refuses it, the initials do.
@@ -138,7 +138,7 @@ const ld = show?.runs!.precision === 'day' && !show.runs!.approximate && where &
   for (const li of document.querySelectorAll<HTMLElement>('[data-closes]')) {
     const n = daysBetween(today, li.dataset.closes!);
     const chip = li.querySelector('.chip')!;
-    chip.className = 'chip ' + heat(n);
+    chip.className = 'chip ' + lane(n);
     chip.textContent = 'exact' in li.dataset ? daysLeft(n) : n < 0 ? 'Closed' : 'Open';
   }
 </script>

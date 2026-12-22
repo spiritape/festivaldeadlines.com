@@ -1,5 +1,5 @@
 ---
-import '@fontsource-variable/ibm-plex-sans/wdth.css';
+import '@fontsource-variable/onest';
 import Brand from '../components/Brand.astro';
 import '../styles/site.css';
 interface Props { title: string; description: string; index?: boolean; bar?: boolean }
@@ -18,7 +18,8 @@ const url = new URL(Astro.url.pathname, Astro.site);
   <meta property="og:description" content={description}>
   <meta property="og:url" content={url}>
   <meta property="og:site_name" content="Festival Deadlines">
-  <meta name="theme-color" content="#25264f">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#10111f" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="/favicon.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <slot name="head" />
