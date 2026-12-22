@@ -18,8 +18,7 @@ const url = new URL(Astro.url.pathname, Astro.site);
   <meta property="og:description" content={description}>
   <meta property="og:url" content={url}>
   <meta property="og:site_name" content="Festival Deadlines">
-  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#10111f" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#ffffff">
   <link rel="icon" href="/favicon.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <slot name="head" />
@@ -28,7 +27,7 @@ const url = new URL(Astro.url.pathname, Astro.site);
   {bar && <header class="top"><Brand /><a class="all" href="/">All festivals</a></header>}
   <main><slot /></main>
   <footer class="foot">
-    <p>Dates and fees change. Check the festival’s own page before you submit.
+    <p><b>The only list of festivals you actually need.</b> Dates and fees change. Check the festival’s own page before you submit.
       Festival names and logos belong to the festivals; none of them runs or endorses this site.</p>
     <nav><a href="/">All festivals</a><a href="/about/">About us</a><a href="/support/">Support</a><a href="/privacy/">Privacy</a></nav>
   </footer>

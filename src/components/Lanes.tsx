@@ -6,18 +6,19 @@ import {
 import { LANES, lane, only, size, table, type Row, type Table } from '../lib/rows';
 import Logo from './Logo';
 
-const FILTERS: [name: string, on: (f: Filters) => boolean, flip: (f: Filters) => Partial<Filters>][][] = [
-  CATEGORIES.map((c) => [
+type Toggle = [name: string, on: (f: Filters) => boolean, flip: (f: Filters) => Partial<Filters>];
+const FILTERS: [title: string, toggles: Toggle[]][] = [
+  ['Films', CATEGORIES.map((c): Toggle => [
     { short: 'Shorts', feature: 'Features', documentary: 'Documentaries', experimental: 'Experimental' }[c],
     (f) => f.categories.includes(c),
     (f) => ({ categories: f.categories.includes(c) ? f.categories.filter((x) => x !== c) : [...f.categories, c] }),
-  ]),
-  ([['us', 'United States'], ['international', 'International']] as [Place, string][]).map(([p, name]) => [
+  ])],
+  ['Where', ([['us', 'United States'], ['international', 'International']] as [Place, string][]).map(([p, name]): Toggle => [
     name, (f) => f.place === p, (f) => ({ place: f.place === p ? 'anywhere' : p }),
-  ]),
-  ([['onlyAcademy', 'Academy'], ['onlyBafta', 'BAFTA'], ['onlyMovieMaker', 'MovieMaker 50']] as const).map(([k, name]) => [
+  ])],
+  ['Counts for', ([['onlyAcademy', 'Academy'], ['onlyBafta', 'BAFTA'], ['onlyMovieMaker', 'MovieMaker 50']] as const).map(([k, name]): Toggle => [
     name, (f) => f[k], (f) => ({ [k]: !f[k] }),
-  ]),
+  ])],
 ];
 const FEES = [0, 25, 50, 75, 100];
 
@@ -59,9 +60,10 @@ export default function Lanes({ feed, children }: { feed: Feed; children?: React
   const [today, setToday] = useState<Day>(feed.generated_on);
   const [chosen, setChosen] = useState<Chosen>({ filters: noFilters });
   const [opened, open] = useState<string>();
+  const [menu, openMenu] = useState(false);
   const [pastOpen, openPast] = useState(false);
   const [at, setAt] = useState(0); // the lane a phone shows
-  const ready = useRef(false), box = useRef<HTMLDivElement>(null), find = useRef<HTMLInputElement>(null);
+  const ready = useRef(false), box = useRef<HTMLDivElement>(null), find = useRef<HTMLInputElement>(null), toggle = useRef<HTMLButtonElement>(null);
   const { filters, maxFee } = chosen;
   const change = (f: Partial<Filters>) => setChosen((old) => ({ ...old, filters: { ...old.filters, ...f } }));
 
@@ -110,6 +112,7 @@ export default function Lanes({ feed, children }: { feed: Feed; children?: React
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       const field = (e.target as Element).matches?.('input, select');
       if (e.key === '/' && !field) { e.preventDefault(); find.current?.focus(); find.current?.select(); }
+      if (e.key === 'Escape' && menu) { openMenu(false); toggle.current?.focus(); return; }
       if (!opened) return;
       const step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
       if (e.key === 'Escape') open(undefined);
@@ -123,7 +126,7 @@ export default function Lanes({ feed, children }: { feed: Feed; children?: React
     };
     addEventListener('keydown', key);
     return () => removeEventListener('keydown', key);
-  }, [opened, order]);
+  }, [opened, order, menu]);
 
   const press = (e: MouseEvent) => {
     const card = (e.target as Element).closest<HTMLElement>('[data-id]');
@@ -133,6 +136,7 @@ export default function Lanes({ feed, children }: { feed: Feed; children?: React
     open(card.dataset.id === opened ? undefined : card.dataset.id);
   };
   const sieved = isFiltering(filters) || maxFee !== undefined;
+  const picked = FILTERS.flatMap(([, g]) => g).filter(([, on]) => on(filters)).length + (maxFee === undefined ? 0 : 1);
   const clear = () => setChosen({ filters: noFilters });
   const shown = opened ? feed.festivals.find((f) => f.id === opened) : undefined;
   // The panel opens on the far side from the festival pressed, so both stay in view.
@@ -142,27 +146,29 @@ export default function Lanes({ feed, children }: { feed: Feed; children?: React
     <div className="home">
       <header className="top">
         {children}
-        <label className="search">
+        <label className={filters.search ? 'search full' : 'search'}>
           <span className="hide">Search festivals by name or place</span>
           <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" /><path d="m13 13 4.5 4.5" /></svg>
-          <input id="search" ref={find} type="search" placeholder="Search name, city or country" autoComplete="off" enterKeyHint="search"
+          <input id="search" ref={find} type="search" placeholder="Name, city or country" autoComplete="off" enterKeyHint="search"
             value={filters.search} onChange={(e) => change({ search: e.target.value })}
             onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }} />
           <kbd aria-hidden="true">/</kbd>
         </label>
+        <button className="sift" ref={toggle} aria-expanded={menu} aria-controls="sieve" onClick={() => openMenu(!menu)}>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h14M6 10.5h8M8.5 15h3" /></svg><span>Filters</span>{picked > 0 && <b>{picked}</b>}</button>
+        <p role="status" className={sieved ? undefined : 'hide'}>{say(n)}</p>
+        {sieved && <button className="clear" onClick={clear}>Clear</button>}
         <a className="all" href="#app">iPhone app</a>
       </header>
-      <nav className="sieve" aria-label="Filters">
-        <p role="status">{say(n)}</p>
-        {sieved && <button className="clear" onClick={clear}>Clear</button>}
-        {FILTERS.map((g, i) => <span key={i}>{g.map(([name, on, flip]) => (
-          <button key={name} aria-pressed={on(filters)} onClick={() => change(flip(filters))}>{name}</button>))}</span>)}
-        <select id="fee" aria-label="Highest entry fee" className={maxFee === undefined ? undefined : 'on'} value={maxFee ?? ''}
-          title="In the festival’s own currency. Festivals with no published fee are hidden."
-          onChange={(e) => setChosen((old) => ({ ...old, maxFee: e.target.value === '' ? undefined : +e.target.value }))}>
-          <option value="">Any fee</option>{FEES.map((x) => <option key={x} value={x}>{x ? `Fee up to ${x}` : 'Free'}</option>)}
-        </select>
-      </nav>
+      {menu && <div className="away" onClick={() => openMenu(false)} />}
+      <div className="sieve" id="sieve" role="group" aria-label="Filters" hidden={!menu}>
+        {FILTERS.map(([title, g]) => <div key={title} role="group" aria-label={title}><b>{title}</b>{g.map(([name, on, flip]) => (
+          <button key={name} aria-pressed={on(filters)} onClick={() => change(flip(filters))}>{name}</button>))}</div>)}
+        <div role="group" aria-label="Highest entry fee"><b>Fee</b>{FEES.map((x) => (
+          <button key={x} aria-pressed={maxFee === x} onClick={() => setChosen((old) => ({ ...old, maxFee: old.maxFee === x ? undefined : x }))}>{x ? `Up to ${x}` : 'Free'}</button>))}
+          <small>In each festival’s own currency. Festivals with no published fee are hidden.</small></div>
+        <footer><button className="clear" disabled={!sieved} onClick={clear}>Clear</button><button className="go" onClick={() => openMenu(false)}>Show {say(n)}</button></footer>
+      </div>
       <div className="tabs" role="group" aria-label="How soon">{lanes.map((l, i) => (
         <button key={l.id} className={l.id} aria-pressed={i === at} onClick={() => turn(i)}>{l.short}<b>{l.rows.length}</b></button>))}</div>
 
@@ -194,6 +200,7 @@ const Card = memo(function Card({ r, at, on }: { r: Row; at: (typeof LANES)[numb
   const { f, entry: e } = r, n = e?.daysLeft ?? 0, loud = at === 'now', brief = at === 'later';
   const where = f.city ? [f.city, f.region && f.country === 'United States' ? f.region : f.country].filter(Boolean).join(', ') : place(f);
   const tier = e?.tiers.map(cap).join(', '), lists = [f.academy && 'Academy', f.bafta && 'BAFTA', f.moviemaker_year && 'MovieMaker 50'].filter(Boolean);
+  const name = loud ? f.name : shorthand(f.name), end = name.lastIndexOf(' ') + 1; // the statuette stays with the last word
   const kinds = e && loud ? detail(f, [], e.categories).replace('By invitation · ', '') : '';
   const day = r.runs && (r.runs.precision === 'day' ? (r.runs.approximate ? 'about ' : '') + dayShort(r.runs.from) : runs(r.runs));
   const left = !e ? '' : n < 0 ? 'Closed' : loud && n > 1 ? `${n} days` : loud ? cap(daysLeft(n)) : at === 'soon' ? `${n} days` : dayShort(e.closes);
@@ -203,8 +210,9 @@ const Card = memo(function Card({ r, at, on }: { r: Row; at: (typeof LANES)[numb
       <Logo festival={f} />
       <em>{left}</em>
       <span className="what">
-        <strong title={f.name}>{loud ? f.name : shorthand(f.name)}
-          {f.academy && !loud && <svg className="statuette" viewBox="0 0 100 200" role="img" aria-label="Academy Award qualifying"><use href="#statuette" /></svg>}</strong>
+        <strong title={f.name}>{f.academy && !loud
+          ? <>{name.slice(0, end)}<span className="keep">{name.slice(end)}<svg className="statuette" viewBox="0 0 100 200" role="img" aria-label="Academy Award qualifying"><use href="#statuette" /></svg></span></>
+          : name}</strong>
         {loud && e
           ? <><small className="when"><b>{weekday.format(new Date(e.closes))} {dayShort(e.closes)}</b>{[tier, where].filter(Boolean).map((x) => ' · ' + x)}</small>
             {kinds && <small>{kinds}</small>}</>

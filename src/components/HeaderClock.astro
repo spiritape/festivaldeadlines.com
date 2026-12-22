@@ -14,8 +14,6 @@ import down from '../assets/clock-down.webp';
 </div>
 <style>
   .ring { position: relative; width: 100%; aspect-ratio: 1096 / 851; align-self: center; isolation: isolate }
-  /* A pool of warm light behind the clock, so its dark parts keep their edge on the header. */
-  .ring::before { content: ''; position: absolute; inset: -4% 2%; z-index: -1; background: radial-gradient(closest-side, light-dark(#fff0, #6a6fd870), #6a6fd800) }
   img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0 }
   .up, .ring[data-at=half] .half, .ring[data-at=down] .down { opacity: 1 }
   .ring[data-at=half] .up, .ring[data-at=down] .up { opacity: 0 }
