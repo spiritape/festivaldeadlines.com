@@ -24,12 +24,22 @@ React runs only the home page's search, filters and month view.
 - **A bad feed fails the build**, which leaves the last good site up.
 - Pages are built with the feed's date; day counts then follow the visitor's own today.
 
+## Hosting
+
+Cloudflare Workers (`festivaldeadlines` in Micah's account) builds every commit to the `website`
+branch: `npm run build`, then `npx wrangler deploy`. `wrangler.jsonc` says what is served and
+`public/_headers` its headers. `.github/workflows/new-feed.yml` commits the feed's fingerprint when
+the feed changes, which is what rebuilds the site each day.
+
 ## Going live
 
-`main` still holds the coming-soon page that GitHub Pages serves. Until the move:
+`main` still holds the coming-soon page that GitHub Pages serves at festivaldeadlines.com, and
+https://festivaldeadlines.spiritapes.workers.dev is the test address. To switch, on Micah's word:
 
-1. Set the date in `src/pages/privacy.astro`, and check it names the host's logging fairly.
-2. Host `dist/` on Cloudflare, with a build after each daily feed update.
-3. Point festivaldeadlines.com at it, then redirect filmfestivaldeadlines.app and
-   festivaldeadlines.app to it. `/privacy/` and `/support/` must keep their addresses: the App
-   Store listing uses them.
+1. Set the date in `src/pages/privacy.astro`.
+2. Move festivaldeadlines.com and www from GitHub's DNS records to the Worker, leaving the email
+   records alone, and turn off GitHub Pages.
+3. Merge this branch into `main`, which starts the workflow's schedule.
+4. Redirect filmfestivaldeadlines.app and festivaldeadlines.app to the .com.
+
+`/privacy/` and `/support/` must keep their addresses: the App Store listing uses them.
