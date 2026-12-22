@@ -51,12 +51,12 @@ const features: [string, boolean][] = [
   .hero img { width: 100%; height: auto; align-self: end; margin-bottom: 16px }
   .about { padding: 0 var(--wide) 72px }
   .about p { max-width: 66ch; margin: 12px 0 0 } .about h2 { font-size: clamp(26px, 3.4vw, 34px); margin-top: 48px }
-  .figures { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px 28px; margin: 0; padding: 26px 0; border-bottom: 2px solid var(--ink); color: var(--dim); line-height: 1.35 }
+  .figures { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px 28px; margin: 0; padding: 26px 0; border-bottom: 1px solid var(--bar); color: var(--dim); line-height: 1.35 }
   .figures b { display: block; font-size: 46px; line-height: 1.1; letter-spacing: -.03em; color: var(--hot); font-variant-numeric: tabular-nums }
   table { width: 100%; margin-top: 24px; border-spacing: 0 }
-  th, td { padding: 11px 4px; border-top: 1px solid var(--line); font-weight: 500 } thead th { border: 0; border-bottom: 2px solid var(--ink); font-weight: 650 }
+  th, td { padding: 11px 4px; border-top: 1px solid var(--line); font-weight: 500 } thead th { border: 0; border-bottom: 1px solid var(--bar); font-weight: 650 }
   th:first-child { text-align: left } td, thead th + th { text-align: center; width: 20% }
   .yes { color: var(--hot); font-weight: 650 } .no { color: var(--dim) }
-  .back { display: inline-flex; align-items: center; min-height: 48px; margin-top: 20px; padding: 0 22px; border-radius: 7px; background: var(--hot); color: #fff; font-weight: 650; text-decoration: none }
+  .back { display: inline-flex; align-items: center; min-height: 48px; margin-top: 20px; padding: 0 22px; border-radius: 7px; background: var(--go); color: #fff; font-weight: 650; text-decoration: none }
   @media (max-width: 720px) { .figures { grid-template-columns: repeat(2, minmax(0, 1fr)) } th, td { font-size: 15px } }
 </style>

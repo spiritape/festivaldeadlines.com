@@ -21,8 +21,8 @@ const FACETS: { title: string; items: [name: string, on: (f: Filters) => boolean
   ]) },
 ];
 const COLUMNS: [title: string, cls: string, sort?: Sort][] = [
-  ['Closes', 'closes', 'closes'], ['Days', 'days'], ['Festival', 'fest', 'name'], ['Place', 'place', 'place'], ['Deadline', 'tier'],
-  ['Open to', 'cats'], ['Fee', 'fee', 'fee'], ['Next fee', 'next', 'next'], ['Festival runs', 'runs', 'runs'],
+  ['Closes', 'closes', 'closes'], ['Days', 'days'], ['Festival', 'fest', 'name'], ['Place', 'place', 'place'],
+  ['Fee', 'fee', 'fee'], ['Next fee', 'next', 'next'], ['Festival runs', 'runs', 'runs'],
 ];
 const SORT_NAMES: Record<Sort, string> = { closes: 'Closing soonest', name: 'Name', place: 'Country', fee: 'Lowest fee', next: 'Next fee', runs: 'Festival date' };
 const TOP = 160, STEP = 10; // the fee slider: its far end is any fee
@@ -263,7 +263,6 @@ const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const Line = memo(function Line({ r, on }: { r: Row; on: boolean }) {
   const { f, entry: e } = r, brief = shorthand(f.name), where = place(f), n = e?.daysLeft;
   const tier = e ? e.tiers.map(cap).join(' · ') : '';
-  const kinds = e ? detail(f, [], e.categories).replace('By invitation · ', '') : '';
   const day = r.runs && (r.runs.precision === 'day' ? (r.runs.approximate ? '~' : '') + dayShort(r.runs.from) : runs(r.runs));
   return (
     <tr id={'r-' + f.id} data-id={f.id} className={[on && 'on', !e && 'undated'].filter(Boolean).join(' ') || undefined}>
@@ -274,10 +273,8 @@ const Line = memo(function Line({ r, on }: { r: Row; on: boolean }) {
           {f.academy && <svg className="statuette" viewBox="0 0 100 200" role="img" aria-label="Academy Award qualifying"><use href="#statuette" /></svg>}
           <small>{e ? [dayShort(e.closes), tier, f.city ?? f.country].filter(Boolean).join(' · ') : undatedText(r.undated!)}</small></span></a></td>
       <td className="place" title={where}>{f.city ? [f.city, f.region && f.country === 'United States' ? f.region : f.country].filter(Boolean).join(', ') : where}</td>
-      <td className="tier">{e ? tier || '–' : undatedText(r.undated!)}</td>
-      <td className="cats" title={kinds}>{kinds}</td>
-      <td className="fee">{r.feeText}</td>
-      <td className="next">{r.next && money(r.next)}</td>
+      <td className="fee" colSpan={e ? 1 : 2}>{e ? r.feeText : undatedText(r.undated!)}</td>
+      {e && <td className="next">{r.next && money(r.next)}</td>}
       <td className="runs">{day}</td>
     </tr>
   );
