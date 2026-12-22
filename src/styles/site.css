@@ -113,7 +113,8 @@ dl { margin: 20px 0; border-top: 1px solid var(--bar) } dl div { padding: 10px 0
 
 /* ---------- Narrower */
 @media (max-width: 1100px) { .home .brand p, .home .top .all { display: none } }
-@media (max-width: 1360px) { :is(.next, .later) em { font-size: 14.5px } .next .logo { display: none } .next .card { grid-template: "what em" / minmax(0, 1fr) auto; align-items: start } .soon .card { grid-template: "lg em" "what what" / 40px minmax(0, 1fr); gap: 8px 11px } .soon .logo { width: 40px; height: 40px } }
+@media (max-width: 1360px) { .sieve { gap: 2px 6px } .sieve span { gap: 0 } .sieve span + span { padding-left: 6px } .sieve :is(button:not(.clear), select) { padding: 0 9px } .sieve p { min-width: 94px } :is(.next, .later) em { font-size: 14.5px } .next .logo { display: none } .next .card { grid-template: "what em" / minmax(0, 1fr) auto; align-items: start } .soon .card { grid-template: "lg em" "what what" / 40px minmax(0, 1fr); gap: 8px 11px } .soon .logo { width: 40px; height: 40px } }
+@media (max-width: 1000px) { .lane h2 { font-size: 17px } .now em { font-size: 27px } }
 /* A phone shows one lane at a time, and swipes between them. */
 @media (max-width: 860px) {
   .top { gap: 4px 12px; padding: 0 14px; position: relative; min-height: 64px } .brand { gap: 10px } .brand > div:first-child { width: 68px } .brand :is(h1, b) { font-size: 21px } .brand :is(p, span) { font-size: 13px }
