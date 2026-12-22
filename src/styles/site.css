@@ -98,8 +98,8 @@ tr[data-id] { cursor: pointer; scroll-margin: 190px 0 60px } @media (hover: hove
 .pane li { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 12px; align-items: start; padding: 11px 0; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums } .pane li b { font-weight: 650 } .pane li small { display: block; color: var(--dim); line-height: 1.35 }
 .pane .known { margin: 20px 0 0; padding: 14px 0; border-block: 1px solid var(--line); border-top: 2px solid var(--ink); font-weight: 600 }
 .pane .fact { margin: 12px 0 0; display: flex; justify-content: space-between; gap: 18px; font-size: 15px; color: var(--dim) } .fact b { color: var(--ink); font-weight: 600; text-align: right }
-.links { display: flex; flex-wrap: wrap; gap: 10px } .links a { flex: 1 1 130px; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; padding: 0 14px; border-radius: 7px; font-weight: 650; text-decoration: none; text-align: center; box-shadow: inset 0 0 0 1.5px var(--ink) } .links .go { box-shadow: none } .links a:hover { background: var(--ink); color: #fff }
-.pane .links { margin-top: 22px } .pane .go { flex-basis: 212px }
+.links { display: flex; flex-wrap: wrap; gap: 10px } .links a { flex: 1 1 130px; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; padding: 0 14px; border-radius: 7px; font-weight: 650; text-decoration: none; text-align: center; box-shadow: inset 0 0 0 1.5px var(--ink) } .links .go { box-shadow: none; flex-basis: 212px } .links a:hover { background: var(--ink); color: #fff }
+.pane .links { margin-top: 22px }
 @media (prefers-reduced-motion: no-preference) { .pane { animation: slide .13s cubic-bezier(.2, .8, .2, 1) } } @keyframes slide { from { transform: translateX(24px); opacity: .3 } }
 
 .sheet { width: 100%; max-width: 560px; max-height: 88dvh; margin: auto auto 0; padding: 0; border: 0; border-radius: 18px 18px 0 0; background: var(--bg); color: var(--ink) } .sheet::backdrop { background: #16181d8c }
