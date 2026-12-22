@@ -90,7 +90,7 @@ export default function Browse({ feed }: { feed: Feed }) {
           <i />
           {(['us', 'international'] as Place[]).map((p) => (
             <Chip key={p} on={filters.place === p} set={() => change({ place: filters.place === p ? 'anywhere' : p })}>
-              {p === 'us' ? 'United States' : 'International'}
+              {p === 'us' ? 'US' : 'International'}
             </Chip>
           ))}
           <i />
@@ -170,7 +170,7 @@ function Deadlines({ d, today }: { d: Deck; today: Day }) {
       <Jump to={[...y.months.map((m): [string, string] => ['m-' + m.key, m.title]),
         ...(y.undated.length ? [['m-none', 'No deadline yet'] as [string, string]] : []),
         ...(y.past.length ? [['m-past', 'Just closed'] as [string, string]] : [])]} />
-      {!y.months.length && <p className="none">None of these has a deadline announced yet.</p>}
+      {!y.months.length && <p className="none">None of these has a deadline ahead on record yet.</p>}
       {y.months.map((m) => (
         <Section key={m.key} id={'m-' + m.key} title={m.title} n={m.rows.length}>
           {m.rows.map((e) => <EntryRow key={e.festival.id} e={e} />)}
