@@ -1,9 +1,8 @@
+# No long Cache-Control here: it would also apply to "not found" answers, and a visitor who loads the
+# page in the seconds a new version is going up would keep those, and a dead page, for as long as it says.
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
-
-/_astro/*
-  Cache-Control: public, max-age=31536000, immutable
 
 https://:copy.spiritapes.workers.dev/*
   X-Robots-Tag: noindex
