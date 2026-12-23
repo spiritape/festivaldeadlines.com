@@ -186,6 +186,8 @@ export default function List({ feed, children }: { feed: Feed; children?: ReactN
         <div className="tools">
           <p role="status" className={sieved ? undefined : 'hide'}>{say(n)}</p>
           {sieved && <button className="clear" onClick={clear}>Clear</button>}
+          {/* Holds the place of the App Store link until the app is out; About us says what it will do. */}
+          <a className="store" href="/about/"><Icon name="App" /><span><b><span className="long">Get it in the </span>App Store</b><small>Coming soon</small></span></a>
         </div>
         <div className="sieve" role="group" aria-label="Filters">
           {FILTERS.map(([title, g]) => <div key={title} role="group" aria-label={title}>{g.map(([name, on, flip]) => (
