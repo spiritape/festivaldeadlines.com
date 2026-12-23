@@ -1,5 +1,6 @@
 // The published feed, read once per build. FEED_FILE reads a local copy instead.
 import { readFile } from 'node:fs/promises';
+import websiteLogos from '../data/website-logos.json';
 import type { Feed, Festival } from './rules';
 
 const URL_ = 'https://spiritape.github.io/festival-feed/deadlines.json';
@@ -36,9 +37,13 @@ function festival(f: any): Festival {
   return {
     ...f, entry: f.entry ?? 'open',
     page: link(f.page), submit: link(f.submit), website: link(f.website),
-    logo: ownLogo(f.logo), academy: f.academy?.lists?.length ? f.academy : undefined,
+    logo: ownLogo(siteLogos[f.id] ?? f.logo), academy: f.academy?.lists?.length ? f.academy : undefined,
   };
 }
+
+/** Logos a browser can load from the festival's own site but the apps can't (an SVG, or a site that
+ *  refuses a plain client): the feed keeps Google's address for these, and this site uses its own. */
+const siteLogos: Record<string, string> = websiteLogos;
 
 /** Anything but a usable web address means no link. */
 const link = (s?: string) => (s && !/\s/.test(s) && /^https?:\/\//.test(s) && URL.canParse(s) ? s : undefined);

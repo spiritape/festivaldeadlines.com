@@ -20,7 +20,8 @@ React runs only the home page's search, filters and list (`List.tsx`, whose rows
   `test/fixtures/` holds copies of its `rule-cases.json` and `feed-sample.json`; the tests fail if
   they fall behind the ones in `../festivals/festival-wheel/`.
 - **Logos load in the visitor's browser from each festival's own site**, never from here (the
-  festivals repo's ADR 0007). The few addresses that are Google's icon service show initials.
+  festivals repo's ADR 0007). The few addresses that are Google's icon service show initials,
+  unless `src/data/website-logos.json` names one on the festival's own site that a browser can load.
 - **A bad feed fails the build**, which leaves the last good site up.
 - Pages are built with the feed's date; day counts then follow the visitor's own today.
 
