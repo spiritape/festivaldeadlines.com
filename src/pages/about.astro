@@ -18,45 +18,58 @@ const features: [string, boolean][] = [
 ];
 ---
 <Page title="About us: Festival Deadlines" description="How the Festival Deadlines list is chosen and kept current, and what the website and the iPhone app each do.">
-  <div class="hero">
-    <div>
-      <h1>About us</h1>
-      <p class="tagline">The only list of festivals you actually need, and how it’s made.</p>
-      <p>Festival Deadlines is a calendar of film festivals and the dates you have to submit by, kept short enough to be useful.</p>
-    </div>
-    <Image src={clock} alt="" width={640} />
-  </div>
   <div class="about">
-    <ul class="figures">{figures.map(([n, what]) => <li><b>{n}</b>{what}</li>)}</ul>
-    <h2>A list somebody chose</h2>
-    <p>Every festival is here for a reason: it’s on the Academy’s or BAFTA’s qualifying lists, it’s accredited, or we
-      picked it ourselves. Each is then weighed on things you can check, like those lists and how many editions it has run.</p>
-    <p>Dates come from the festivals’ own websites wherever possible, and part of the calendar is checked again every
-      day. When a festival has only announced a month, we show the month. We don’t make up a day.</p>
-    <p>Spotted a date that looks wrong? Write to <a href="mailto:hello@festivaldeadlines.com">hello@festivaldeadlines.com</a>.</p>
-    <h2>What’s here, and what’s in the app</h2>
-    <p>The website is for finding festivals, and it’s free. The iPhone app is for keeping up with the ones you care
-      about. It’s coming soon to the App Store.</p>
-    <table>
-      <thead><tr><th scope="col">What you can do</th><th scope="col">Website</th><th scope="col">iPhone app</th></tr></thead>
-      <tbody>{features.map(([what, here]) => (
-        <tr><th scope="row">{what}</th><td>{here ? <span class="yes">Yes</span> : <span class="no">No</span>}</td><td><span class="yes">Yes</span></td></tr>
-      ))}</tbody>
-    </table>
-    <p><a class="back" href="/">Back to the deadlines</a></p>
+    <section class="us">
+      <div>
+        <h1>About us</h1>
+        <p class="tagline">The only list of festivals you actually need, and how it’s made.</p>
+        <p>Festival Deadlines is a calendar of film festivals and the dates you have to submit by, kept short enough to be useful.</p>
+      </div>
+      <Image src={clock} alt="" width={480} />
+      <ul class="figures">{figures.map(([n, what]) => <li><b>{n}</b>{what}</li>)}</ul>
+    </section>
+    <section>
+      <h2>A list somebody chose</h2>
+      <p>Every festival is here for a reason: it’s on the Academy’s or BAFTA’s qualifying lists, it’s accredited, or we
+        picked it ourselves. Each is then weighed on things you can check, like those lists and how many editions it has run.</p>
+      <p>Dates come from the festivals’ own websites wherever possible, and part of the calendar is checked again every
+        day. When a festival has only announced a month, we show the month. We don’t make up a day.</p>
+      <p>Spotted a date that looks wrong? Write to <a href="mailto:hello@festivaldeadlines.com">hello@festivaldeadlines.com</a>.</p>
+      <p><a class="back" href="/">Back to the deadlines</a></p>
+    </section>
+    <section>
+      <h2>What’s here, and what’s in the app</h2>
+      <p>The website is for finding festivals, and it’s free. The iPhone app is for keeping up with the ones you care
+        about. It’s coming soon to the App Store.</p>
+      <table>
+        <thead><tr><th scope="col">What you can do</th><th scope="col">Website</th><th scope="col">iPhone app</th></tr></thead>
+        <tbody>{features.map(([what, here]) => (
+          <tr><th scope="row">{what}</th><td>{here ? <span class="yes">Yes</span> : <span class="no">No</span>}</td><td><span class="yes">Yes</span></td></tr>
+        ))}</tbody>
+      </table>
+    </section>
   </div>
 </Page>
 <style>
-  .hero { grid-template-columns: minmax(0, 1fr) clamp(130px, 30vw, 320px) }
-  .hero img { width: 100%; height: auto; align-self: end; margin-bottom: 16px }
-  .about { padding: 0 var(--wide) 72px }
-  .about p { max-width: 66ch; margin: 12px 0 0 } .about h2 { font-size: clamp(26px, 3.4vw, 34px); margin-top: 48px }
-  .figures { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px 28px; margin: 0; padding: 26px 0; border-bottom: 1px solid var(--bar); color: var(--dim); line-height: 1.35 }
-  .figures b { display: block; font-size: 46px; line-height: 1.1; letter-spacing: -.03em; color: var(--hot); font-variant-numeric: tabular-nums }
-  table { width: 100%; margin-top: 24px; border-spacing: 0 }
-  th, td { padding: 11px 4px; border-top: 1px solid var(--line); font-weight: 500 } thead th { border: 0; border-bottom: 1px solid var(--bar); font-weight: 650 }
-  th:first-child { text-align: left } td, thead th + th { text-align: center; width: 20% }
+  /* Three columns, so a computer's screen holds the whole page; two on a tablet, one on a phone. */
+  .about { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px clamp(28px, 3.6vw, 56px); max-width: 1320px; margin: 0 auto; padding: 28px 20px 44px }
+  h1 { font-size: clamp(36px, 4vw, 50px); letter-spacing: -.035em } h2 { font-size: 25px; line-height: 1.15 }
+  p { margin: 12px 0 0; max-width: 66ch } .us p { color: var(--dim) } .us .tagline { color: var(--ink); font-size: 20px; line-height: 1.3 }
+  .us img { display: block; width: 200px; height: auto; margin: 20px auto }
+  .figures { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 24px; margin: 0; padding: 16px 0 0; border-top: 1px solid var(--bar); color: var(--dim); font-size: 15px; line-height: 1.3 }
+  .figures b { display: block; font-size: 38px; line-height: 1.1; letter-spacing: -.03em; color: var(--hot); font-variant-numeric: tabular-nums }
+  table { width: 100%; margin-top: 14px; border-spacing: 0; font-size: 15px; line-height: 1.3 }
+  th, td { padding: 8px 4px; border-top: 1px solid var(--line); font-weight: 500 } thead th { border: 0; border-bottom: 1px solid var(--bar); font-weight: 650; vertical-align: bottom }
+  th:first-child { text-align: left; padding-left: 0 } td, thead th + th { text-align: center; width: 21% }
   .yes { color: var(--hot); font-weight: 650 } .no { color: var(--dim) }
-  .back { display: inline-flex; align-items: center; min-height: 48px; margin-top: 20px; padding: 0 22px; border-radius: 7px; background: var(--go); color: #fff; font-weight: 650; text-decoration: none }
-  @media (max-width: 720px) { .figures { grid-template-columns: repeat(2, minmax(0, 1fr)) } th, td { font-size: 15px } }
+  .back { display: inline-flex; align-items: center; min-height: 46px; margin-top: 10px; padding: 0 20px; border-radius: 14px; background: var(--go); color: #fff; font-weight: 650; text-decoration: none }
+  :global(.foot) { --wide: max(20px, calc((100vw - 1280px) / 2)) }
+  @media (max-width: 960px) {
+    .about { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+    .us { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 24px; align-items: center }
+    .us img { width: clamp(110px, 24vw, 180px); margin: 0 } .figures { grid-column: 1 / -1; margin-top: 16px; grid-template-columns: repeat(4, minmax(0, 1fr)) }
+  }
+  @media (max-width: 700px) {
+    .about { grid-template-columns: minmax(0, 1fr); gap: 30px; padding: 16px 16px 40px } .figures { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  }
 </style>
