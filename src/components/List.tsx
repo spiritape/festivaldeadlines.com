@@ -205,7 +205,7 @@ export default function List({ feed, children }: { feed: Feed; children?: ReactN
       <div className="list" onClick={press}>
         {months.map(([key, rows]) => (
           <section key={key}>
-            <h2>{monthTitle(key, today)} <span>{rows.length}</span></h2>
+            <h2>{monthTitle(key, today)} <span>{say(rows.length)}</span></h2>
             {rows.map(row)}
           </section>
         ))}

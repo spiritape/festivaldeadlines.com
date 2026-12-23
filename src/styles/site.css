@@ -52,7 +52,7 @@ small { font-size: 14px }
 /* ---------- The home page: one column, a month at a time */
 .list { max-width: 1160px; min-height: calc(100vh - var(--top)); margin: 0 auto; padding: 0 20px 72px; font-variant-numeric: tabular-nums; overflow-anchor: none }
 .list h2 { font-size: 27px; font-weight: 800; letter-spacing: -.035em } .list h2 span { margin-left: .2em; font-weight: 500; color: var(--dim) }
-.list section { padding-top: 24px } .list section h2 { padding: 10px 16px 11px; border-radius: 12px; background: var(--month); color: #fff } .list section h2 span { color: #c4ecd9 } .list h2 + .row { border-top: 0 }
+.list section { padding-top: 24px } .list section h2 { padding: 10px 16px 11px; border-radius: 12px; background: var(--month); color: #fff } .list section h2 span { margin-left: .5em; font-size: 18px; letter-spacing: 0; color: #c4ecd9 } .list h2 + .row { border-top: 0 }
 .row { display: flex; align-items: center; gap: 18px; padding: 12px 0; border-top: 1px solid var(--line); text-decoration: none; scroll-margin: calc(var(--top) + 8px) 0 24px }
 .row .logo { width: 56px; height: 56px; border-radius: 12px; font-size: 20px; box-shadow: 0 0 0 1px #17181f1a }
 .what { flex: 0 1 400px } .what strong { display: block; font-size: 21px; font-weight: 700; line-height: 1.15; letter-spacing: -.02em; overflow-wrap: anywhere; text-wrap: pretty } .what small { display: block; margin-top: 2px; font-size: 15px; line-height: 1.35; color: var(--dim) }
