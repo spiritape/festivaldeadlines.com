@@ -24,7 +24,7 @@ const url = new URL(Astro.url.pathname, Astro.site);
   <slot name="head" />
 </head>
 <body>
-  {bar && <header class="top"><a class="all" href="/"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6" /></svg><span>All festivals</span></a><Brand /></header>}
+  {bar && <header class="top"><Brand /><a class="all" href="/"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6" /></svg><span>All festivals</span></a></header>}
   <main><slot /></main>
   <footer class="foot">
     <p><b>The only list of festivals you actually need.</b> Dates and fees change. Check the festival’s own page before you submit.

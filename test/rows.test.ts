@@ -38,6 +38,12 @@ describe('the next fee', () => {
   });
 });
 
+it('lists every deadline still to come in order, a festival once for each', () => {
+  const t = table(feed([due('a', '2026-12-20'), due('b', '2026-12-10'), due('a', '2026-12-05'), due('b', '2026-11-20')]), '2026-12-01', []);
+  expect(t.every.map((r) => r.f.id + r.entry!.closes.slice(5))).toEqual(['a12-05', 'b12-10', 'a12-20']);
+  expect(ids(t.ahead)).toEqual(['a', 'b']);
+});
+
 it('filters by fee, leaving out those with none published', () => {
   const t = only(table(feed([due('a', '2026-12-05'), due('b', '2026-12-06', 50), due('c', '2026-12-07', 0)]), '2026-12-01', []), noFilters, 40);
   expect(ids(t.ahead)).toEqual(['c']);

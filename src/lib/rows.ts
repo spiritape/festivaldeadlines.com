@@ -1,5 +1,5 @@
-// The lanes on the home page: one row per festival, what the filters leave, and which lane each
-// belongs in. The rules themselves stay in rules.ts, the port the apps share.
+// The home page's rows: every deadline in order for the sidebar, one per festival for the lanes, what
+// the filters leave, and which lane each belongs in. The rules themselves stay in rules.ts, the port the apps share.
 import {
   byDeadline, deck, isUS, noFilters, rowFee,
   type Day, type Entry, type Fee, type Feed, type FeedDate, type Festival, type Filters, type Undated,
@@ -14,7 +14,8 @@ export interface Row {
   next?: Fee;
   runs?: FeedDate;
 }
-export interface Table { ahead: Row[]; undated: Row[]; past: Row[] }
+/** `ahead` has each festival once, at its next deadline; `every` has a row for each deadline still to come, in order. */
+export interface Table { ahead: Row[]; every: Row[]; undated: Row[]; past: Row[] }
 
 const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
@@ -44,6 +45,7 @@ export function table(feed: Feed, today: Day, categories: string[]): Table {
     return { ...base(e.festival), entry: e, fee, feeText: rowFee(e), next: next || undefined };
   };
   return {
+    every: d.entries.filter((e) => e.daysLeft >= 0).map(row),
     ahead: y.months.flatMap((m) => m.rows).map(row),
     undated: y.undated.map((undated) => ({ ...base(undated.festival), undated })),
     past: y.past.map((e) => ({ ...row(e), next: undefined })),
@@ -64,9 +66,9 @@ export function passes(r: Row, f: Filters, maxFee?: number): boolean {
 
 export const only = (t: Table, f: Filters, maxFee?: number): Table => {
   const keep = (r: Row) => passes(r, f, maxFee);
-  return { ahead: t.ahead.filter(keep), undated: t.undated.filter(keep), past: t.past.filter(keep) };
+  return { ahead: t.ahead.filter(keep), every: t.every.filter(keep), undated: t.undated.filter(keep), past: t.past.filter(keep) };
 };
-export const size = (t: Table) => new Set([...t.ahead, ...t.undated, ...t.past].map((r) => r.f.id)).size;
+export const size = (t: Table) => new Set([...t.every, ...t.undated, ...t.past].map((r) => r.f.id)).size;
 
 /** The lanes, by days left. The same four colour a deadline wherever it appears. */
 export const LANES = [

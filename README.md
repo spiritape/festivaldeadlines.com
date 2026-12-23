@@ -1,6 +1,6 @@
 # festivaldeadlines.com
 
-The Festival Deadlines website: festivals in four lanes by how soon they close, with search and filters, and a page for each festival, plus
+The Festival Deadlines website: every deadline in order down the left, then four lanes by how soon each festival closes, with search and filters, and a page for each festival, plus
 the support and privacy pages the App Store listing links to. Browsing is free here; the watchlist,
 reminders, widgets and submission tracking are only in the paid iPhone app (Micah's choice,
 2026-12-21), so none of them belongs on this site.
