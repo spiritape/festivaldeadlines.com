@@ -4,7 +4,11 @@
 //     node scripts/logo_check.mjs out.json [previous.json]
 //
 // The previous result only says how long a logo has been in the state it is in.
-import { readFile, writeFile } from 'node:fs/promises';
+import { execFile } from 'node:child_process';
+import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
+import { createServer } from 'node:http';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 
 const FEED = 'https://spiritape.github.io/festival-feed/deadlines.json';
@@ -53,7 +57,7 @@ async function look(url) {
     return ['Loads', ''];
   } catch (e) {
     const code = e.cause?.code ?? e.name;
-    if (code === 'ENOTFOUND') return ['Broken', "The web address doesn't exist any more"];
+    if (code === 'ENOTFOUND' || code === 'EAI_AGAIN') return ['Broken', "The web address can't be found"];
     if (BAD_CERTIFICATE.includes(code)) return ['Broken', "The site's security certificate is no good"];
     return ["Couldn't check", code === 'TimeoutError' ? "The site didn't answer in time" : `No connection (${code})`];
   }
@@ -67,6 +71,24 @@ async function check(url) {
     if (result[0] === 'Loads') break;
   }
   return result;
+}
+
+/** Which of these addresses Chrome can show, asked as a page on this site would: some sites answer
+ *  a browser but not a plain request. Without Chrome, none. */
+async function inChrome(urls) {
+  if (!urls.length) return new Set();
+  const page = `<!doctype html><meta name="referrer" content="origin"><body><script>
+    for (const u of ${JSON.stringify(urls).replaceAll('<', '\\u003c')}) {
+      const i = new Image(); i.onload = () => { if (i.naturalWidth) i.dataset.shown = u; }; i.src = u; document.body.append(i);
+    }</script>`;
+  const server = createServer((_, r) => r.setHeader('content-type', 'text/html; charset=utf-8').end(page));
+  await new Promise((done) => server.listen(0, '127.0.0.1', done));
+  const profile = await mkdtemp(join(tmpdir(), 'logo-check-'));
+  const dom = await new Promise((done) => execFile('google-chrome', ['--headless=new', '--disable-gpu', `--user-data-dir=${profile}`,
+    '--timeout=30000', '--dump-dom', `http://127.0.0.1:${server.address().port}/`],
+  { timeout: 60_000, maxBuffer: 1e8 }, (e, stdout) => { if (e) console.log('Chrome:', e.message.split('\n')[0]); done(stdout ?? ''); }));
+  server.close();
+  return new Set([...dom.matchAll(/data-shown="([^"]*)"/g)].map((m) => m[1].replaceAll('&quot;', '"').replaceAll('&amp;', '&')));
 }
 
 const response = await fetch(FEED);
@@ -92,6 +114,13 @@ await Promise.all(Array.from({ length: AT_ONCE }, async () => {
     });
   }
 }));
+const unsure = rows.filter((r) => r.status === "Couldn't check");
+const shown = await inChrome(unsure.map((r) => r.logo));
+for (const r of unsure.filter((r) => shown.has(r.logo))) {
+  const was = before.get(r.id);
+  Object.assign(r, { status: 'Loads', detail: '', since: was?.status === 'Loads' ? was.since : today });
+}
+console.log(`Chrome showed ${shown.size} of the ${unsure.length} a plain request couldn't`);
 rows.sort((a, b) => a.festival.localeCompare(b.festival));
 
 const count = Object.groupBy(rows, (r) => r.status);
