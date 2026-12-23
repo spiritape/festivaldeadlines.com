@@ -40,6 +40,9 @@ function isImage(b) {
 // Only these certificate faults stop a browser too; it can mend a missing link in the chain.
 const BAD_CERTIFICATE = ['CERT_HAS_EXPIRED', 'ERR_TLS_CERT_ALTNAME_INVALID', 'DEPTH_ZERO_SELF_SIGNED_CERT'];
 
+// The page some hosts send a server in place of the image, SiteGround's above all.
+const ROBOT_CHECK = /captcha|cf-chl|challenge-platform|checking your browser|just a moment/i;
+
 /** `Broken` is a clear answer that there is no logo there. A refusal or a silence isn't: some
  *  sites turn away a server that they would answer in a visitor's browser. */
 async function look(url) {
@@ -50,6 +53,7 @@ async function look(url) {
     });
     const body = Buffer.from(await r.arrayBuffer());
     if (r.status === 404 || r.status === 410) return ['Broken', `Not found (${r.status})`];
+    if (r.status === 202 || (!isImage(body) && ROBOT_CHECK.test(body.toString('latin1')))) return ["Couldn't check", 'The site asked for a robot check'];
     if (!r.ok) return ["Couldn't check", `The site answered ${r.status}`];
     if (!body.length) return ['Broken', 'An empty file'];
     if (!isImage(body)) return ['Broken', 'A web page or other file, not an image'];
