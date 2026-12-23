@@ -65,9 +65,8 @@ export default function List({ feed, children }: { feed: Feed; children?: ReactN
   const [today, setToday] = useState<Day>(feed.generated_on);
   const [chosen, setChosen] = useState<Chosen>({ filters: noFilters });
   const [opened, open] = useState<string>(); // the festival whose row is unfolded
-  const [menu, openMenu] = useState(false);
   const [show, setShow] = useState<{ undated?: boolean; past?: boolean }>({}); // the two folded parts at the end
-  const ready = useRef(false), find = useRef<HTMLInputElement>(null), toggle = useRef<HTMLButtonElement>(null);
+  const ready = useRef(false), find = useRef<HTMLInputElement>(null);
   const was = useRef(''); // what the list last showed, as in the address
   const held = useRef<{ id: string; top: number }>(undefined); // the row just pressed, and where it was
   const { filters, maxFee } = chosen;
@@ -139,7 +138,6 @@ export default function List({ feed, children }: { feed: Feed; children?: ReactN
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       const field = (e.target as Element).matches?.('input, select');
       if (e.key === '/' && !field) { e.preventDefault(); find.current?.focus(); find.current?.select(); }
-      if (e.key === 'Escape' && menu) { openMenu(false); toggle.current?.focus(); return; }
       if (!opened || field) return;
       const step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
       if (e.key === 'Escape') { document.getElementById(opened)?.focus(); open(undefined); }
@@ -154,7 +152,7 @@ export default function List({ feed, children }: { feed: Feed; children?: ReactN
     };
     addEventListener('keydown', key);
     return () => removeEventListener('keydown', key);
-  }, [opened, order, menu]);
+  }, [opened, order]);
 
   const press = (e: MouseEvent) => {
     const card = (e.target as Element).closest<HTMLElement>('[data-id]');
@@ -164,7 +162,6 @@ export default function List({ feed, children }: { feed: Feed; children?: ReactN
     if (card.id === opened) open(undefined); else pick(card.id);
   };
   const sieved = isFiltering(filters) || maxFee !== undefined;
-  const picked = FILTERS.flatMap(([, g]) => g).filter(([, on]) => on(filters)).length + (maxFee === undefined ? 0 : 1);
   const clear = () => setChosen({ filters: noFilters });
   const row = (r: Row) => (
     <Fragment key={r.f.id}>
@@ -188,19 +185,19 @@ export default function List({ feed, children }: { feed: Feed; children?: ReactN
         <div className="tools">
           <p role="status" className={sieved ? undefined : 'hide'}>{say(n)}</p>
           {sieved && <button className="clear" onClick={clear}>Clear</button>}
-          <button className="sift" ref={toggle} aria-label={picked ? `Filters, ${picked} on` : 'Filters'} aria-expanded={menu} aria-controls="sieve" onClick={() => openMenu(!menu)}>
-            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h14M6 10.5h8M8.5 15h3" /></svg><span>Filters</span>{picked > 0 && <b>{picked}</b>}</button>
         </div>
-        <div className="sieve" id="sieve" role="group" aria-label="Filters" hidden={!menu}>
-          {FILTERS.map(([title, g]) => <div key={title} role="group" aria-label={title}><b>{title}</b>{g.map(([name, on, flip]) => (
+        <div className="sieve" role="group" aria-label="Filters">
+          {FILTERS.map(([title, g]) => <div key={title} role="group" aria-label={title}>{g.map(([name, on, flip]) => (
             <button key={name} aria-pressed={on(filters)} onClick={() => change(flip(filters))}>{name}</button>))}</div>)}
-          <div role="group" aria-label="Highest entry fee"><b>Fee</b>{FEES.map((x) => (
-            <button key={x} aria-pressed={maxFee === x} onClick={() => setChosen((old) => ({ ...old, maxFee: old.maxFee === x ? undefined : x }))}>{x ? `Up to ${x}` : 'Free'}</button>))}
-            <small>In each festival’s own currency. Festivals with no published fee are hidden.</small></div>
-          <footer><button className="clear" disabled={!sieved} onClick={clear}>Clear</button><button className="go" onClick={() => openMenu(false)}>Show {say(n)}</button></footer>
+          <select aria-label="Highest entry fee" className={maxFee === undefined ? undefined : 'on'} value={maxFee ?? ''}
+            onChange={(e) => { const x = e.target.value; setChosen((old) => ({ ...old, maxFee: x ? Number(x) : undefined })); }}>
+            <option value="">Any fee</option>
+            <optgroup label="Published fees, in the festival’s own currency">
+              {FEES.map((x) => <option key={x} value={x}>{x ? `Fee up to ${x}` : 'Free to enter'}</option>)}
+            </optgroup>
+          </select>
         </div>
       </header>
-      {menu && <div className="away" onClick={() => openMenu(false)} />}
 
       <div className="list" onClick={press}>
         {months.map(([key, rows]) => (
