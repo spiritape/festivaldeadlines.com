@@ -1,0 +1,25 @@
+# Checks every festival's logo once a week and keeps the newest result as logo-check.json on the
+# "logo-check" release, not in a commit, so the site isn't rebuilt for it. A scheduled Claude
+# task copies it to the Festival Roster dashboard later the same day.
+name: Logo check
+on:
+  schedule: [{ cron: "23 10 * * 1" }]
+  workflow_dispatch:
+permissions: { contents: write }
+concurrency: logo-check
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version-file: .node-version }
+      - run: |
+          gh release view logo-check > /dev/null 2>&1 || gh release create logo-check --prerelease \
+            --title "Logo check" --notes "The newest weekly check of festival logos, for the Festival Roster dashboard."
+          gh release download logo-check -p logo-check.json -O /tmp/previous.json || rm -f /tmp/previous.json
+          mkdir /tmp/new
+          node scripts/logo_check.mjs /tmp/new/logo-check.json $(ls /tmp/previous.json 2> /dev/null)
+          gh release upload logo-check /tmp/new/logo-check.json --clobber
