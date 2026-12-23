@@ -4,16 +4,17 @@ import {
   rowFee, runs, undatedText, type Day, type Entry, type Feed, type Filters, type Place,
 } from '../lib/rules';
 import { kinds, lane, only, size, table, type Row, type Table } from '../lib/rows';
+import Icon from './Icon';
 import Logo from './Logo';
 
 type Toggle = [name: string, on: (f: Filters) => boolean, flip: (f: Filters) => Partial<Filters>];
 const FILTERS: [title: string, toggles: Toggle[]][] = [
   ['Films', CATEGORIES.map((c): Toggle => [
-    { short: 'Shorts', feature: 'Features', documentary: 'Documentaries', experimental: 'Experimental' }[c],
+    { short: 'Shorts', feature: 'Features', documentary: 'Docs', experimental: 'Experimental' }[c],
     (f) => f.categories.includes(c),
     (f) => ({ categories: f.categories.includes(c) ? f.categories.filter((x) => x !== c) : [...f.categories, c] }),
   ])],
-  ['Where', ([['us', 'United States'], ['international', 'International']] as [Place, string][]).map(([p, name]): Toggle => [
+  ['Where', ([['us', 'US'], ['international', 'International']] as [Place, string][]).map(([p, name]): Toggle => [
     name, (f) => f.place === p, (f) => ({ place: f.place === p ? 'anywhere' : p }),
   ])],
   ['Counts for', ([['onlyAcademy', 'Academy'], ['onlyBafta', 'BAFTA'], ['onlyMovieMaker', 'MovieMaker 50']] as const).map(([k, name]): Toggle => [
@@ -188,14 +189,16 @@ export default function List({ feed, children }: { feed: Feed; children?: ReactN
         </div>
         <div className="sieve" role="group" aria-label="Filters">
           {FILTERS.map(([title, g]) => <div key={title} role="group" aria-label={title}>{g.map(([name, on, flip]) => (
-            <button key={name} aria-pressed={on(filters)} onClick={() => change(flip(filters))}>{name}</button>))}</div>)}
-          <select aria-label="Highest entry fee" className={maxFee === undefined ? undefined : 'on'} value={maxFee ?? ''}
-            onChange={(e) => { const x = e.target.value; setChosen((old) => ({ ...old, maxFee: x ? Number(x) : undefined })); }}>
-            <option value="">Any fee</option>
-            <optgroup label="Published fees, in the festival’s own currency">
-              {FEES.map((x) => <option key={x} value={x}>{x ? `Fee up to ${x}` : 'Free to enter'}</option>)}
-            </optgroup>
-          </select>
+            <button key={name} aria-pressed={on(filters)} onClick={() => change(flip(filters))}><Icon name={name} />{name}</button>))}</div>)}
+          <label className={maxFee === undefined ? 'fee' : 'fee on'}><Icon name="Fee" />
+            <select aria-label="Highest entry fee" value={maxFee ?? ''}
+              onChange={(e) => { const x = e.target.value; setChosen((old) => ({ ...old, maxFee: x ? Number(x) : undefined })); }}>
+              <option value="">Any fee</option>
+              <optgroup label="Published fees, in the festival’s own currency">
+                {FEES.map((x) => <option key={x} value={x}>{x ? `Fee up to ${x}` : 'Free to enter'}</option>)}
+              </optgroup>
+            </select>
+          </label>
         </div>
       </header>
 

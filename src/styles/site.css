@@ -40,10 +40,14 @@ small { font-size: 14px }
 /* The filters: plain words across the header, in line with the list; one that's on is filled in. */
 .sieve { grid-column: 1 / -1; justify-self: center; contain: inline-size; width: 100%; max-width: 1140px; display: flex; justify-content: space-between; gap: 14px; overflow-x: auto; scrollbar-width: none }
 .sieve > div { display: flex; flex: none; gap: 2px }
-.sieve :is(button, select) { flex: none; height: 32px; padding: 0 10px; border-radius: 9px; font-size: 15px; font-weight: 550; color: var(--dim); white-space: nowrap; outline-offset: -3px }
-@media (hover: hover) { .sieve :is(button, select):hover { color: var(--ink); background-color: var(--wash) } }
+.sieve :is(button, .fee) { --pad: 8px; flex: none; display: flex; align-items: center; gap: 5px; height: 32px; padding: 0 var(--pad); border-radius: 9px; font-size: 15px; font-weight: 550; color: var(--dim); white-space: nowrap; outline-offset: -3px }
+.sieve svg { width: 17px; height: 17px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round } .sieve .solid { width: 9px; fill: currentColor; stroke: none }
+@media (hover: hover) { .sieve :is(button, .fee):hover { color: var(--ink); background-color: var(--wash) } }
 .sieve.sieve :is([aria-pressed=true], .on) { background-color: var(--ink); color: #fff }
-.sieve select { appearance: none; border: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%23555a67' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m1 1 4 4 4-4'/%3E%3C/svg%3E") right 10px center no-repeat; cursor: pointer; width: 142px; padding-right: 26px; text-align-last: right } .sieve .on { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m1 1 4 4 4-4'/%3E%3C/svg%3E") } .sieve option, .sieve optgroup { background: var(--bg); color: var(--ink) }
+/* The menu covers its own icon, so all of the chip opens it. */
+.fee.fee { position: relative; padding: 0 } .fee svg { position: absolute; left: var(--pad); pointer-events: none }
+.fee select { appearance: none; border: 0; border-radius: inherit; height: 100%; width: 152px; padding: 0 calc(var(--pad) + 15px) 0 calc(var(--pad) + 22px); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%23555a67' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m1 1 4 4 4-4'/%3E%3C/svg%3E") right var(--pad) center no-repeat; cursor: pointer; outline-offset: -3px } .fee.on select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m1 1 4 4 4-4'/%3E%3C/svg%3E") } .fee :is(option, optgroup) { background: var(--bg); color: var(--ink) }
+@supports (field-sizing: content) { .fee select { field-sizing: content; width: auto } }
 
 /* ---------- The home page: one column, a month at a time */
 .list { max-width: 1160px; min-height: calc(100vh - var(--top)); margin: 0 auto; padding: 0 20px 72px; font-variant-numeric: tabular-nums; overflow-anchor: none }
@@ -99,7 +103,7 @@ dl { margin: 20px 0; border-top: 1px solid var(--bar) } dl div { padding: 10px 0
 .prose { padding: 44px var(--wide) 72px } .prose h1 { font-size: clamp(34px, 5vw, 50px); letter-spacing: -.035em } .prose h2 { font-size: 22px; margin-top: 32px } .prose p { max-width: 66ch; margin: 10px 0 0 }
 
 /* ---------- Narrower */
-@media (max-width: 1180px) { .home .brand p { display: none } .sieve { gap: 6px } .sieve :is(button, select) { padding-inline: 7px; font-size: 14.5px } .sieve select { width: 134px; padding-right: 26px } }
+@media (max-width: 1180px) { .home .brand p { display: none } .sieve { gap: 4px } .sieve :is(button, .fee) { --pad: 6px; font-size: 14.5px } .sieve svg { width: 16px } }
 /* Too narrow for every filter: the row swipes sideways, and fades where there is more. */
 @media (max-width: 990px) { .sieve.sieve { padding-right: 26px; mask: linear-gradient(to left, transparent, #000 30px) } }
 @media (max-width: 900px) {
@@ -115,7 +119,7 @@ dl { margin: 20px 0; border-top: 1px solid var(--bar) } dl div { padding: 10px 0
   /* The name scrolls away; the search and the filters stay. */
   .home { --top: 100px } .home .top { top: -52px; height: 152px; grid-template: 52px 46px 48px / minmax(0, 1fr) auto; gap: 0 12px; align-items: center } .home .search { grid-area: 2 / 1; height: 44px } .home .tools { display: contents } .home .top .clear { grid-area: 2 / 2 }
   .home .top:not(:has(.clear)) .search { grid-column-end: -1 }
-  .search kbd { display: none } .sieve { width: auto; justify-self: stretch; margin: 0 -14px; padding: 0 6px; gap: 8px } .sieve :is(button, select) { height: 38px; font-size: 16px }
+  .search kbd { display: none } .sieve { width: auto; justify-self: stretch; margin: 0 -14px; padding: 0 6px; gap: 8px } .sieve :is(button, .fee) { --pad: 9px; height: 38px; font-size: 16px }
   .list { padding-inline: 14px } .list h2 { font-size: 24px } .list section { padding-top: 16px } .list section h2 { padding: 8px 12px 9px } .what strong { font-size: 18px } .what small { font-size: 14px } .row .logo { width: 52px; height: 52px } details .row .logo { width: 44px; height: 44px }
   .step { padding: 7px 7px } .step b { font-size: 16px } .step small { font-size: 13px } .step small span { display: block } .step small span + span::before { content: none }
   .unfolded li { grid-template-columns: 84px minmax(0, 1fr) auto; gap: 10px } .unfolded .chip { font-size: 14px } .unfolded .links a { flex: 1 1 130px }
