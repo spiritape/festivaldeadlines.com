@@ -9,11 +9,10 @@ import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { setTimeout as sleep } from 'node:timers/promises';
 
 const FEED = 'https://spiritape.github.io/festival-feed/deadlines.json';
 const SITE = 'https://festivaldeadlines.com/';
-const TIMEOUT = 25_000, WAIT = 8_000;
+const TIMEOUT = 25_000;
 const [out, previousFile] = process.argv.slice(2);
 if (!out) throw new Error('Usage: node scripts/logo_check.mjs out.json [previous.json]');
 
@@ -41,9 +40,9 @@ function isImage(b) {
 const BAD_CERTIFICATE = ['CERT_HAS_EXPIRED', 'ERR_TLS_CERT_ALTNAME_INVALID', 'DEPTH_ZERO_SELF_SIGNED_CERT'];
 
 // The page some hosts send a server in place of the image, SiteGround's above all.
-const ROBOT_CHECK = /captcha|cf-chl|challenge-platform|checking your browser|just a moment/i;
+const ROBOT_CHECK = /captcha|cf-chl|challenge-platform|checking your browser|just a moment|security check/i;
 
-/** Why Chrome couldn't show it. `Broken` is a clear answer that there is no logo there. A refusal or
+/** A plain request for a logo Chrome couldn't show, and what is wrong with it. `Broken` is a clear answer that there is no logo there. A refusal or
  *  a silence isn't: some sites turn away a server that they would answer in a visitor's browser. */
 async function look(url) {
   try {
@@ -58,7 +57,7 @@ async function look(url) {
     if (!body.length) return ['Broken', 'An empty file'];
     if (!isImage(body)) return ['Broken', 'A web page or other file, not an image'];
     if (/same-(origin|site)/.test(r.headers.get('cross-origin-resource-policy') ?? '')) return ['Broken', 'The site blocks other sites from showing it'];
-    return ['Broken', "Opens by itself, but doesn't show on another site"];
+    return ['Loads', ''];
   } catch (e) {
     const code = e.cause?.code ?? e.name;
     if (code === 'ENOTFOUND' || code === 'EAI_AGAIN') return ['Broken', "The web address can't be found"];
@@ -98,14 +97,11 @@ const rows = festivals.map((f) => {
   return { id: f.id, festival: f.name, status: none ? 'No logo' : 'Loads', detail: none, website: f.website ?? f.page ?? null, logo: logo ?? null };
 });
 
-// Chrome decides, twice, so one slow answer isn't a missing logo; a plain request then says why.
-let unseen = rows.filter((r) => r.status === 'Loads');
-for (let i = 0; i < 2 && unseen.length; i++) {
-  if (i) await sleep(WAIT);
-  const shown = await inChrome(unseen.map((r) => r.logo));
-  unseen = unseen.filter((r) => !shown.has(r.logo));
-  console.log(`Chrome, try ${i + 1}: ${shown.size} shown, ${unseen.length} not`);
-}
+// A logo loads if Chrome shows it or a plain request gets an image: some sites answer only one of them.
+const addressed = rows.filter((r) => r.status === 'Loads');
+const shown = await inChrome(addressed.map((r) => r.logo));
+const unseen = addressed.filter((r) => !shown.has(r.logo));
+console.log(`Chrome showed ${shown.size}, not ${unseen.length}`);
 await Promise.all(unseen.map(async (r) => { [r.status, r.detail] = await look(r.logo); }));
 for (const r of rows) {
   const was = before.get(r.id);
