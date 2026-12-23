@@ -13,7 +13,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 
 const FEED = 'https://spiritape.github.io/festival-feed/deadlines.json';
 const SITE = 'https://festivaldeadlines.com/';
-const AT_ONCE = 8, TRIES = 3, TIMEOUT = 25_000, WAIT = 8_000;
+const TIMEOUT = 25_000, WAIT = 8_000;
 const [out, previousFile] = process.argv.slice(2);
 if (!out) throw new Error('Usage: node scripts/logo_check.mjs out.json [previous.json]');
 
@@ -43,8 +43,8 @@ const BAD_CERTIFICATE = ['CERT_HAS_EXPIRED', 'ERR_TLS_CERT_ALTNAME_INVALID', 'DE
 // The page some hosts send a server in place of the image, SiteGround's above all.
 const ROBOT_CHECK = /captcha|cf-chl|challenge-platform|checking your browser|just a moment/i;
 
-/** `Broken` is a clear answer that there is no logo there. A refusal or a silence isn't: some
- *  sites turn away a server that they would answer in a visitor's browser. */
+/** Why Chrome couldn't show it. `Broken` is a clear answer that there is no logo there. A refusal or
+ *  a silence isn't: some sites turn away a server that they would answer in a visitor's browser. */
 async function look(url) {
   try {
     const r = await fetch(url, {
@@ -58,7 +58,7 @@ async function look(url) {
     if (!body.length) return ['Broken', 'An empty file'];
     if (!isImage(body)) return ['Broken', 'A web page or other file, not an image'];
     if (/same-(origin|site)/.test(r.headers.get('cross-origin-resource-policy') ?? '')) return ['Broken', 'The site blocks other sites from showing it'];
-    return ['Loads', ''];
+    return ['Broken', "Opens by itself, but doesn't show on another site"];
   } catch (e) {
     const code = e.cause?.code ?? e.name;
     if (code === 'ENOTFOUND' || code === 'EAI_AGAIN') return ['Broken', "The web address can't be found"];
@@ -67,20 +67,8 @@ async function look(url) {
   }
 }
 
-async function check(url) {
-  let result;
-  for (let i = 0; i < TRIES; i++) {
-    if (i) await sleep(WAIT * i);
-    result = await look(url);
-    if (result[0] === 'Loads') break;
-  }
-  return result;
-}
-
-/** Which of these addresses Chrome can show, asked as a page on this site would: some sites answer
- *  a browser but not a plain request. Without Chrome, none. */
+/** Which of these addresses Chrome shows on a page of another site, as a visitor's browser would. */
 async function inChrome(urls) {
-  if (!urls.length) return new Set();
   const page = `<!doctype html><meta name="referrer" content="origin"><body><script>
     for (const u of ${JSON.stringify(urls).replaceAll('<', '\\u003c')}) {
       const i = new Image(); i.onload = () => { if (i.naturalWidth) i.dataset.shown = u; }; i.src = u; document.body.append(i);
@@ -89,8 +77,8 @@ async function inChrome(urls) {
   await new Promise((done) => server.listen(0, '127.0.0.1', done));
   const profile = await mkdtemp(join(tmpdir(), 'logo-check-'));
   const dom = await new Promise((done) => execFile('google-chrome', ['--headless=new', '--disable-gpu', `--user-data-dir=${profile}`,
-    '--timeout=30000', '--dump-dom', `http://127.0.0.1:${server.address().port}/`],
-  { timeout: 60_000, maxBuffer: 1e8 }, (e, stdout) => { if (e) console.log('Chrome:', e.message.split('\n')[0]); done(stdout ?? ''); }));
+    '--timeout=40000', '--dump-dom', `http://127.0.0.1:${server.address().port}/`],
+  { timeout: 70_000, maxBuffer: 1e8 }, (e, stdout) => { if (e) console.log('Chrome:', e.message.split('\n')[0]); done(stdout ?? ''); }));
   server.close();
   return new Set([...dom.matchAll(/data-shown="([^"]*)"/g)].map((m) => m[1].replaceAll('&quot;', '"').replaceAll('&amp;', '&')));
 }
@@ -104,27 +92,25 @@ const { blank } = await json(here('logo-tiles.json'));
 const before = new Map((previousFile ? (await json(previousFile)).rows : []).map((r) => [r.id, r]));
 const today = new Date().toISOString().slice(0, 10);
 
-const rows = [];
-const queue = [...festivals];
-await Promise.all(Array.from({ length: AT_ONCE }, async () => {
-  for (let f; (f = queue.shift());) {
-    const logo = address(f, own);
-    const [status, detail] = !logo ? ['No logo', 'No address the website can use']
-      : blank.includes(f.id) ? ['No logo', "The site's icon is a blank placeholder"] : await check(logo);
-    const was = before.get(f.id);
-    rows.push({
-      id: f.id, festival: f.name, status, detail, website: f.website ?? f.page ?? null, logo: logo ?? null,
-      since: was?.status === status ? was.since : today,
-    });
-  }
-}));
-const unsure = rows.filter((r) => r.status === "Couldn't check");
-const shown = await inChrome(unsure.map((r) => r.logo));
-for (const r of unsure.filter((r) => shown.has(r.logo))) {
-  const was = before.get(r.id);
-  Object.assign(r, { status: 'Loads', detail: '', since: was?.status === 'Loads' ? was.since : today });
+const rows = festivals.map((f) => {
+  const logo = address(f, own);
+  const none = !logo ? 'No address the website can use' : blank.includes(f.id) ? "The site's icon is a blank placeholder" : '';
+  return { id: f.id, festival: f.name, status: none ? 'No logo' : 'Loads', detail: none, website: f.website ?? f.page ?? null, logo: logo ?? null };
+});
+
+// Chrome decides, twice, so one slow answer isn't a missing logo; a plain request then says why.
+let unseen = rows.filter((r) => r.status === 'Loads');
+for (let i = 0; i < 2 && unseen.length; i++) {
+  if (i) await sleep(WAIT);
+  const shown = await inChrome(unseen.map((r) => r.logo));
+  unseen = unseen.filter((r) => !shown.has(r.logo));
+  console.log(`Chrome, try ${i + 1}: ${shown.size} shown, ${unseen.length} not`);
 }
-console.log(`Chrome showed ${shown.size} of the ${unsure.length} a plain request couldn't`);
+await Promise.all(unseen.map(async (r) => { [r.status, r.detail] = await look(r.logo); }));
+for (const r of rows) {
+  const was = before.get(r.id);
+  r.since = was?.status === r.status ? was.since : today;
+}
 rows.sort((a, b) => a.festival.localeCompare(b.festival));
 
 const count = Object.groupBy(rows, (r) => r.status);
