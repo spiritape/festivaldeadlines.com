@@ -1,21 +1,22 @@
-// The home page's rows: every deadline in order for the sidebar, one per festival for the lanes, what
-// the filters leave, and which lane each belongs in. The rules themselves stay in rules.ts, the port the apps share.
+// The home page's rows: one for each festival, with every deadline still ahead of it, and what the
+// filters leave. The rules themselves stay in rules.ts, the port the apps share.
 import {
-  byDeadline, deck, isUS, noFilters, rowFee,
+  byDeadline, deck, isUS, noFilters,
   type Day, type Entry, type Fee, type Feed, type FeedDate, type Festival, type Filters, type Undated,
 } from './rules';
 
 export interface Row {
   f: Festival; hay: string;
-  /** Its soonest day still to come; without one, `undated` says what is known. */
+  /** Its soonest day still to come, or the last one gone; without either, `undated` says what is known. */
   entry?: Entry; undated?: Undated;
-  fee?: Fee; feeText?: string;
-  /** What the same kinds of film pay at the next, dearer deadline. */
-  next?: Fee;
+  /** Every day still to come, soonest first. */
+  steps?: Entry[];
+  /** The lowest fee on the soonest day. */
+  fee?: Fee;
   runs?: FeedDate;
 }
-/** `ahead` has each festival once, at its next deadline; `every` has a row for each deadline still to come, in order. */
-export interface Table { ahead: Row[]; every: Row[]; undated: Row[]; past: Row[] }
+/** `ahead` has each festival once, in the order of its next deadline. */
+export interface Table { ahead: Row[]; undated: Row[]; past: Row[] }
 
 const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
@@ -38,17 +39,11 @@ export function table(feed: Feed, today: Day, categories: string[]): Table {
     if (!kept || runs.from < kept.from) events.set(festival, runs);
   }
   const base = (f: Festival) => ({ f, hay: fold([f.name, f.city, f.region, f.country].filter(Boolean).join(' ')), runs: events.get(f.id) });
-  const row = (e: Entry): Row => {
-    const fee = lowest(e), same = e.categories.slice().sort().join();
-    const next = fee && ahead.get(e.festival.id)?.filter((x) => x.closes > e.closes && x.categories.slice().sort().join() === same)
-      .map(lowest).find((x) => x && x.currency === fee.currency && x.amount > fee.amount);
-    return { ...base(e.festival), entry: e, fee, feeText: rowFee(e), next: next || undefined };
-  };
+  const row = (e: Entry): Row => ({ ...base(e.festival), entry: e, fee: lowest(e) });
   return {
-    every: d.entries.filter((e) => e.daysLeft >= 0).map(row),
-    ahead: y.months.flatMap((m) => m.rows).map(row),
+    ahead: y.months.flatMap((m) => m.rows).map((e) => ({ ...row(e), steps: ahead.get(e.festival.id) })),
     undated: y.undated.map((undated) => ({ ...base(undated.festival), undated })),
-    past: y.past.map((e) => ({ ...row(e), next: undefined })),
+    past: y.past.map(row),
   };
 }
 
@@ -66,15 +61,20 @@ export function passes(r: Row, f: Filters, maxFee?: number): boolean {
 
 export const only = (t: Table, f: Filters, maxFee?: number): Table => {
   const keep = (r: Row) => passes(r, f, maxFee);
-  return { ahead: t.ahead.filter(keep), every: t.every.filter(keep), undated: t.undated.filter(keep), past: t.past.filter(keep) };
+  return { ahead: t.ahead.filter(keep), undated: t.undated.filter(keep), past: t.past.filter(keep) };
 };
-export const size = (t: Table) => new Set([...t.every, ...t.undated, ...t.past].map((r) => r.f.id)).size;
+export const size = (t: Table) => new Set([...t.ahead, ...t.undated, ...t.past].map((r) => r.f.id)).size;
 
-/** The lanes, by days left. The same four colour a deadline wherever it appears. */
-export const LANES = [
-  { id: 'now', name: 'Next 10 days', short: '10 days', to: 10 },
-  { id: 'soon', name: 'Within 3 weeks', short: '3 weeks', to: 21 },
-  { id: 'next', name: 'Within 6 weeks', short: '6 weeks', to: 42 },
-  { id: 'later', name: 'Later', short: 'Later', to: Infinity },
-] as const;
-export const lane = (daysLeft: number) => (daysLeft < 0 ? 'closed' : LANES.find((l) => daysLeft <= l.to)!.id);
+const KINDS: Record<string, string> = { short: 'Shorts', feature: 'Features', documentary: 'Docs', experimental: 'Experi\u00ADmental', animation: 'Animation', student: 'Student' };
+/** Which films a step is for, when a festival's steps differ in that; otherwise nothing. */
+export function kinds(steps: Entry[], e: Entry): string {
+  const of = (x: Entry) => x.categories.slice().sort().join();
+  if (steps.every((x) => of(x) === of(e))) return '';
+  if (!e.categories.length) return 'All films';
+  if (e.categories.length > 2) return `${e.categories.length} kinds of film`;
+  return e.categories.map((c) => KINDS[c] ?? c.charAt(0).toUpperCase() + c.slice(1)).join(', ');
+}
+
+/** How near a deadline is, by days left. The same four colour one wherever it appears. */
+const LANES = [['now', 10], ['soon', 21], ['next', 42], ['later', Infinity]] as const;
+export const lane = (daysLeft: number) => (daysLeft < 0 ? 'closed' : LANES.find(([, to]) => daysLeft <= to)![0]);

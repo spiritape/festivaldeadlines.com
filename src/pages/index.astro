@@ -1,7 +1,7 @@
 ---
 import Page from '../layouts/Page.astro';
 import Brand from '../components/Brand.astro';
-import Lanes from '../components/Lanes';
+import List from '../components/List';
 import { forBrowsing, loadFeed } from '../lib/feed';
 const feed = await loadFeed();
 ---
@@ -10,7 +10,7 @@ const feed = await loadFeed();
   <svg class="hide" aria-hidden="true"><symbol id="statuette" viewBox="0 0 100 200">
     <circle cx="50" cy="14" r="14" /><path d="M22 34Q50 26 78 34L70 60 62 144H38L30 60Z" /><path d="M34 148h32v16H34z" /><rect x="12" y="168" width="76" height="32" rx="8" />
   </symbol></svg>
-  <Lanes client:load feed={forBrowsing(feed)}><Brand home /></Lanes>
+  <List client:load feed={forBrowsing(feed)}><Brand home /></List>
   <section class="app" id="app">
     <img src="/apple-touch-icon.png" alt="" width="88" height="88">
     <div>

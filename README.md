@@ -1,12 +1,12 @@
 # festivaldeadlines.com
 
-The Festival Deadlines website: every deadline in order down the left, then four lanes by how soon each festival closes, with search and filters, and a page for each festival, plus
-the support and privacy pages the App Store listing links to. Browsing is free here; the watchlist,
+The Festival Deadlines website: one list with each festival once, in the order it next closes, and all its deadlines and fees
+as steps beside it. It has search and filters, and a page for each festival, plus the support and privacy pages the App Store listing links to. Browsing is free here; the watchlist,
 reminders, widgets and submission tracking are only in the paid iPhone app (Micah's choice,
 2026-12-21), so none of them belongs on this site.
 
 Built with Astro from the published feed, https://spiritape.github.io/festival-feed/deadlines.json.
-React runs only the home page's search, filters and lanes (`Lanes.tsx`, whose rows are worked out in `src/lib/rows.ts`).
+React runs only the home page's search, filters and list (`List.tsx`, whose rows are worked out in `src/lib/rows.ts`).
 
     npm install
     npm run dev        # http://localhost:4321
@@ -41,5 +41,10 @@ Set in Cloudflare's dashboard, not in this repo:
   route to answer. The MX and TXT records are the hello@ email's.
 - Redirect rules send http and www to https://festivaldeadlines.com, and everything on
   festivaldeadlines.app and filmfestivaldeadlines.app to the same path here.
+
+## Earlier designs
+
+Kept as branches: `sidebar` (four lanes with every deadline down the left), `light` (the four lanes,
+live until 2026-12-23), `lanes` (the same, dark) and `ledger` (a sortable table).
 
 `/privacy/` and `/support/` must keep their addresses: the App Store listing uses them.
