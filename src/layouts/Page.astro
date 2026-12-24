@@ -1,6 +1,7 @@
 ---
 import '@fontsource-variable/hanken-grotesk';
 import Brand from '../components/Brand.astro';
+import ThemeButton from '../components/ThemeButton';
 import '../styles/site.css';
 interface Props { title: string; description: string; index?: boolean; bar?: boolean }
 const { title, description, index = true, bar = true } = Astro.props;
@@ -19,12 +20,32 @@ const url = new URL(Astro.url.pathname, Astro.site);
   <meta property="og:url" content={url}>
   <meta property="og:site_name" content="Festival Deadlines">
   <meta name="theme-color" content="#ffffff">
+  <script is:inline>
+    // Light unless the visitor has switched. Here, before anything is drawn, so a dark page never flashes white.
+    (() => {
+      const root = document.documentElement;
+      const show = (dark) => {
+        if (dark) root.dataset.theme = 'dark'; else delete root.dataset.theme;
+        document.querySelector('meta[name=theme-color]').content = dark ? '#131514' : '#ffffff';
+      };
+      const kept = () => { try { return localStorage.getItem('theme') === 'dark'; } catch { return root.dataset.theme === 'dark'; } };
+      show(kept());
+      addEventListener('pageshow', () => show(kept())); // Back may bring up a page from before the switch
+      addEventListener('storage', () => show(kept())); // and another tab may have switched
+      addEventListener('click', (e) => {
+        if (!e.target.closest?.('.theme')) return;
+        const dark = root.dataset.theme !== 'dark';
+        try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch { /* it lasts for this page */ }
+        show(dark);
+      });
+    })();
+  </script>
   <link rel="icon" href="/favicon.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <slot name="head" />
 </head>
 <body>
-  {bar && <header class="top"><Brand /><a class="all" href="/"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6" /></svg><span>All festivals</span></a></header>}
+  {bar && <header class="top"><Brand /><div class="tools"><a class="all" href="/"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6" /></svg><span>All<span class="rest"> festivals</span></span></a><ThemeButton /></div></header>}
   <main><slot /></main>
   <footer class="foot">
     <p><b>The only list of festivals you actually need.</b> Dates and fees change. Check the festival’s own page before you submit.
