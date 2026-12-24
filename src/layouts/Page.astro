@@ -19,14 +19,14 @@ const url = new URL(Astro.url.pathname, Astro.site);
   <meta property="og:description" content={description}>
   <meta property="og:url" content={url}>
   <meta property="og:site_name" content="Festival Deadlines">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#ededed">
   <script is:inline>
     // Light unless the visitor has switched. Here, before anything is drawn, so a dark page never flashes white.
     (() => {
       const root = document.documentElement;
       const show = (dark) => {
         if (dark) root.dataset.theme = 'dark'; else delete root.dataset.theme;
-        document.querySelector('meta[name=theme-color]').content = dark ? '#131514' : '#ffffff';
+        document.querySelector('meta[name=theme-color]').content = dark ? '#131514' : '#ededed';
       };
       const kept = () => { try { return localStorage.getItem('theme') === 'dark'; } catch { return root.dataset.theme === 'dark'; } };
       show(kept());

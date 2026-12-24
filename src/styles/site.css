@@ -1,17 +1,17 @@
-/* One list: each festival once, its deadlines running to the right in steps, tangerine for what closes
-   first and paler green the further off. The site is light until
+/* One list: each festival once, its deadlines running to the right in steps, coral for what closes
+   first, then the calmer colors the further off. The site is light until
    the visitor switches it to dark; the choice is kept in their browser (see Page.astro). */
 :root {
   color-scheme: light;
   /* The page: background, text, quieter text, thin and strong lines, links and big numbers. */
   --bg: #ffffff; --ink: #17181f; --dim: #555a67; --line: #e3e6ea; --bar: #c9d0d6; --hot: #00774f;
   /* The header: its own background and text, the search box, the filters (off, on), the App Store button. */
-  --head: #ffffff; --head-ink: #17181f; --field: #f1f3f5; --field-ink: #17181f; --field-dim: #555a67;
+  --head: #ededed; --head-ink: #17181f; --field: #f1f3f5; --field-ink: #17181f; --field-dim: #555a67;
   --chip: #555a67; --chip-on: #17181f; --chip-on-ink: #ffffff; --store: #17181f; --store-ink: #ffffff;
   /* The month bars. */
-  --month: #00774f; --month-ink: #ffffff; --month-count: #c4ecd9;
+  --month: #000000; --month-ink: #ffffff; --month-count: #c4ecd9;
   /* Deadlines by how near they are, each with the text on it; then the "+4 more" box. */
-  --now: #ff8a1f; --now-ink: #17181f; --soon: #ffc979; --soon-ink: #17181f; --next: #a8ecc9; --next-ink: #17181f;
+  --now: #e66464; --now-ink: #17181f; --soon: #ffc979; --soon-ink: #17181f; --next: #a8ecc9; --next-ink: #17181f;
   --later: #e6f6ee; --later-ink: #17181f; --more: #f1f3f5; --more-ink: #17181f;
   /* Festivals: names in the list, the statuette, initials, and what sits behind logos (pale logos get the dark one). */
   --name: #17181f; --gold: #a87a1c; --on: #dff0e8; --on-ink: #17181f; --tile: #ffffff; --deep: #2a2c38;
@@ -22,17 +22,17 @@
   --side: max(5vw, 16px); --wide: max(var(--side), calc((100vw - 1080px) / 2));
   --top: 80px;
 }
-/* Dark: a black with a little green in it. What closes first stays the brightest; what is far off sinks back. */
+/* Dark: a black page with white month bars. What closes first stays the brightest; what is far off sinks back. */
 [data-theme=dark] {
   color-scheme: dark;
-  --bg: #131514; --ink: #f0f3f1; --dim: #a9b2ad; --line: #2c312e; --bar: #414844; --hot: #5fd6a2;
+  --bg: #000000; --ink: #f0f3f1; --dim: #a9b2ad; --line: #2c312e; --bar: #414844; --hot: #5fd6a2;
   --head: #131514; --head-ink: #f0f3f1; --field: #212523; --field-ink: #f0f3f1; --field-dim: #a9b2ad;
   --chip: #a9b2ad; --chip-on: #f0f3f1; --chip-on-ink: #131514; --store: #f0f3f1; --store-ink: #131514;
-  --month: #006b48; --month-ink: #ffffff; --month-count: #c4ecd9;
-  --now: #ff8a1f; --now-ink: #17181f; --soon: #cf9040; --soon-ink: #17181f; --next: #22664a; --next-ink: #f0f3f1;
+  --month: #ffffff; --month-ink: #000000; --month-count: #4b5b53;
+  --now: #e66464; --now-ink: #17181f; --soon: #cf9040; --soon-ink: #17181f; --next: #2f9169; --next-ink: #f0f3f1;
   --later: #1c3228; --later-ink: #f0f3f1; --more: #212523; --more-ink: #f0f3f1;
   --name: #f0f3f1; --gold: #d3a344; --on: #21382e; --on-ink: #f0f3f1; --tile: #ffffff; --deep: #2a2c38;
-  --go: #00805a; --go-ink: #ffffff; --edge: #f0f3f1;
+  --go: #003e80; --go-ink: #ffffff; --edge: #f0f3f1;
   --band: #22664a; --band-ink: #f0f3f1; --foot: #212523; --foot-ink: #a9b2ad;
 }
 * { box-sizing: border-box; min-width: 0 }
