@@ -85,25 +85,25 @@ small { font-size: 14px }
 .list { max-width: 1160px; min-height: calc(100vh - var(--top)); margin: 0 auto; padding: 0 20px 72px; font-variant-numeric: tabular-nums; overflow-anchor: none }
 .list h2 { font-size: 27px; font-weight: 800; letter-spacing: -.035em } .list h2 span { margin-left: .2em; font-weight: 500; color: var(--dim) }
 .list section { padding-top: 20px } .list section h2 { padding: 10px 16px 11px; border-radius: 12px; background: var(--month); color: var(--month-ink) } .list section h2 span { margin-left: .5em; font-size: 18px; letter-spacing: 0; color: var(--month-count) } .list h2 + .row { border-top: 0 }
-.row { display: flex; align-items: center; gap: 16px; padding: 5.5px 0; border-top: 1px solid var(--line); text-decoration: none; scroll-margin: calc(var(--top) + 8px) 0 24px }
-.row .logo { width: 40px; height: 40px; border-radius: 9px; font-size: 15px; box-shadow: 0 0 0 1px var(--line) }
-.what { flex: 0 1 400px } .what strong { display: block; color: var(--name); font-size: 17.5px; font-weight: 700; line-height: 1.15; letter-spacing: -.02em; overflow-wrap: anywhere; text-wrap: pretty } .what small { display: block; font-size: 13.5px; line-height: 1.25; color: var(--dim) }
+.row { display: flex; align-items: center; gap: 14px; padding: 3px 0; border-top: 1px solid var(--line); text-decoration: none; scroll-margin: calc(var(--top) + 8px) 0 24px }
+.row .logo { width: 32px; height: 32px; border-radius: 7px; font-size: 13px; box-shadow: 0 0 0 1px var(--line) }
+.what { flex: 0 1 400px } .what strong { display: block; color: var(--name); font-size: 16px; font-weight: 700; line-height: 1.15; letter-spacing: -.02em; overflow-wrap: anywhere; text-wrap: pretty } .what small { display: block; font-size: 12.5px; line-height: 1.2; color: var(--dim) }
 .keep { white-space: nowrap } .statuette { width: 8px; height: 16px; margin-left: 7px; vertical-align: -2px; fill: var(--gold) }
 @media (hover: hover) { .row:hover strong { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .14em } }
 .known { flex: 1; font-weight: 550; color: var(--dim) }
 .steps { flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px }
-.step { background: var(--more); color: var(--more-ink); padding: 4px 10px; min-height: 42px } .step b { display: block; font-size: 15.5px; line-height: 1.15; font-weight: 600 } .step:first-child b { font-weight: 750 }
-.step small { display: block; font-size: 13px; line-height: 1.2; overflow-wrap: anywhere } .step small span + span::before { content: ' · ' }
-.step:first-child { border-radius: 9px 0 0 9px } .step:last-child { border-radius: 0 9px 9px 0 } .step:only-child { border-radius: 9px }
+.step { background: var(--more); color: var(--more-ink); padding: 2px 9px 3px; min-height: 34px } .step b { display: block; font-size: 14px; line-height: 1.1; font-weight: 600 } .step:first-child b { font-weight: 750 }
+.step small { display: block; font-size: 12.5px; line-height: 1.1; overflow-wrap: anywhere } .step small span + span::before { content: ' · ' }
+.step:first-child { border-radius: 7px 0 0 7px } .step:last-child { border-radius: 0 7px 7px 0 } .step:only-child { border-radius: 7px }
 .nothing { margin: 0; padding: 70px 0; text-align: center; font-size: 20px }
 .now { background: var(--now); color: var(--now-ink) } .soon { background: var(--soon); color: var(--soon-ink) } .next { background: var(--next); color: var(--next-ink) } .later { background: var(--later); color: var(--later-ink) }
 
 .list details { margin-top: 34px; border-top: 1px solid var(--line) } .list summary { cursor: pointer; list-style: none; padding: 18px 0 } .list summary::-webkit-details-marker { display: none }
 .list summary h2 { display: inline; padding: 0; font-size: 22px } .list summary::after { content: ''; display: inline-block; width: 9px; height: 9px; margin: 0 0 4px 14px; border: solid var(--dim); border-width: 0 2px 2px 0; rotate: 45deg } .list [open] > summary::after { rotate: 225deg; margin-bottom: 0 } .list details + details { margin-top: 0 }
-details .row .logo { width: 34px; height: 34px; font-size: 13px } details .what strong { font-size: 16px }
+details .row .logo { width: 28px; height: 28px; font-size: 11.5px } details .what strong { font-size: 15.5px }
 
 /* A festival unfolded under its row */
-.unfolded { padding: 0 0 22px 56px } .unfolded ol { list-style: none; margin: 0; padding: 0 }
+.unfolded { padding: 0 0 22px 46px } .unfolded ol { list-style: none; margin: 0; padding: 0 }
 .unfolded li { display: grid; grid-template-columns: 108px minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 11px 0; border-top: 1px solid var(--line) } .unfolded li b { font-weight: 650 } .unfolded li small { display: block; color: var(--dim); line-height: 1.35 } .unfolded li > span { font-weight: 650; text-align: right }
 .unfolded .fact { margin: 0; padding: 11px 0; border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: 18px; color: var(--dim) } .fact b { color: var(--ink); font-weight: 600; text-align: right }
 .unfolded .links { padding-top: 14px; border-top: 1px solid var(--line) } .unfolded .links a { flex: 0 1 230px }
@@ -140,7 +140,7 @@ dl { margin: 20px 0; border-top: 1px solid var(--bar) } dl div { padding: 10px 0
 @media (max-width: 990px) { .sieve.sieve { padding-right: 26px; mask: linear-gradient(to left, transparent, #000 30px) } }
 @media (max-width: 900px) {
   .search kbd, .store svg { display: none } .store { padding-left: 14px } .home .brand > div:first-child { width: 72px } .home .brand h1 { font-size: 25px }
-  .row { padding: 5px 0; flex-wrap: wrap; gap: 5px 13px } .what { flex: 1 0 calc(100% - 66px) } .steps { flex: 1 0 100% } .known { flex: 1 0 100%; padding-left: 47px; margin-top: -4px }
+  .row { padding: 3px 0; flex-wrap: wrap; gap: 3px 10px } .what { flex: 1 0 calc(100% - 66px) } .steps { flex: 1 0 100% } .known { flex: 1 0 100%; padding-left: 38px; margin-top: -3px }
   .unfolded { padding-left: 0 }
 }
 @media (max-width: 860px) {
@@ -154,8 +154,8 @@ dl { margin: 20px 0; border-top: 1px solid var(--bar) } dl div { padding: 10px 0
   .home { --top: 100px } .home .top { top: -52px; height: 152px; grid-template: 52px 46px 48px / minmax(0, 1fr) auto 38px; gap: 0 12px; align-items: center } .home .search { grid-area: 2 / 1; height: 44px } .home .tools { display: contents } .home .top .clear { grid-area: 2 / 2; justify-self: end } .home .theme { grid-area: 2 / 3 } .store { grid-area: 1 / 2 / auto / -1; justify-self: end; height: 40px; padding: 0 11px; border-radius: 11px } .store b { font-size: 13px } .store small { font-size: 12px }
   .home .top:not(:has(.clear)) .search { grid-column-end: 3 }
   .sieve { width: auto; justify-self: stretch; margin: 0 -14px; padding: 0 6px; gap: 8px } .sieve :is(button, .fee) { --pad: 9px; height: 38px; font-size: 16px }
-  .list { padding-inline: 14px } .list h2 { font-size: 24px } .list section { padding-top: 16px } .list section h2 { padding: 8px 12px 9px } .what strong { font-size: 16px } .what small { font-size: 13px } .row .logo { width: 36px; height: 36px } details .row .logo { width: 34px; height: 34px }
-  .step { padding: 3.5px 7px; min-height: 39px } .step b { font-size: 14.5px } .step small span { display: block } .step small span + span::before { content: none }
+  .list { padding-inline: 14px } .list h2 { font-size: 24px } .list section { padding-top: 16px } .list section h2 { padding: 8px 12px 9px } .what strong { font-size: 15.5px } .row .logo { width: 30px; height: 30px } details .row .logo { width: 28px; height: 28px }
+  .step { padding: 2px 6px 3px } .step small span { display: block } .step small span + span::before { content: none }
   .unfolded li { grid-template-columns: 84px minmax(0, 1fr) auto; gap: 10px } .unfolded .chip { font-size: 14px } .unfolded .links a { flex: 1 1 130px }
   .deadlines li { padding-left: 0; padding-top: 48px } .deadlines .chip { top: 12px }
   .app { align-items: flex-start }
