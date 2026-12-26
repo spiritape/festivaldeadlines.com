@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it, test } from 'vitest';
-import { byDeadline, byEvent, closes, daysLeft, deck, initials, noFilters, runs, shorthand, summary, undatedText, wheelMonths, type Filters } from '../src/lib/rules';
+import { byDeadline, byEvent, closes, daysLeft, deadlinesOf, deck, initials, noFilters, opening, runs, shorthand, summary, undatedText, wheelMonths, type Filters } from '../src/lib/rules';
 import { forBrowsing, parseFeed } from '../src/lib/feed';
 
 const read = (p: string) => readFileSync(new URL(p, import.meta.url), 'utf8');
@@ -81,5 +81,13 @@ describe('what the page shares with the iPhone app', () => {
     expect(summary(noFilters)).toBe('Showing every kind of film at every festival.');
     expect(summary({ ...noFilters, categories: ['feature', 'short'], onlyAcademy: true, place: 'us' }))
       .toBe('Showing shorts and features at Academy-qualifying festivals based in the United States.');
+  });
+  it('opens a card at the Edition still taking films, else the latest', () => {
+    const d = (cycle: number, to: string) => ({ festival: 'a', cycle, closes: { precision: 'day', from: to, to }, categories: [] });
+    const deadlines = [d(2028, '2027-06-01'), d(2027, '2026-12-01'), d(2027, '2026-10-01')];
+    const feed = { festivals: [], events: [], previous: [], deadlines, editions: [{ festival: 'b', cycle: 2025 }, { festival: 'b', cycle: 2026 }] } as any;
+    expect(['2026-11-01', '2026-12-01', '2026-12-02', '2028-01-01'].map((today) => opening(feed, 'a', today))).toEqual([2027, 2027, 2028, 2028]);
+    expect([opening(feed, 'b', '2027-01-01'), opening(feed, 'c', '2027-01-01')]).toEqual([2026, undefined]);
+    expect(deadlinesOf(feed.deadlines, 'a', 2027).map((x) => x.closes.to)).toEqual(['2026-10-01', '2026-12-01']);
   });
 });

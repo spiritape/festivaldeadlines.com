@@ -1,12 +1,15 @@
 # festivaldeadlines.com
 
-The Festival Deadlines website: one list with each festival once, in the order it next closes, and all its deadlines and fees
-as steps beside it. It has search and filters, and a page for each festival, plus the support and privacy pages the App Store listing links to. Browsing is free here; the watchlist,
+The Festival Deadlines website, made to look and work like the iPhone app: the year's deadlines under the
+month wheel, turned to the festivals' own dates by the title, with search, filters and a card for each
+festival. A phone gets the app's screens; a computer has the filters, the list and the card side by side.
+It also has the support and privacy pages the App Store listing links to. Browsing is free here; the watchlist,
 reminders, widgets and submission tracking are only in the paid iPhone app (Micah's choice,
 2026-12-21), so none of them belongs on this site.
 
 Built with Astro from the published feed, https://spiritape.github.io/festival-feed/deadlines.json.
-React runs only the home page's search, filters and list (`List.tsx`, whose rows are worked out in `src/lib/rows.ts`).
+React runs only the home page (`Browse.tsx` and `MonthWheel.tsx`). The card beside its list is fetched from the
+festival's own page, so there is one card to keep, in `src/pages/festivals/[id].astro`.
 
     npm install
     npm run dev        # http://localhost:4321
@@ -48,7 +51,8 @@ Set in Cloudflare's dashboard, not in this repo:
 
 ## Earlier designs
 
-Kept as branches: `sidebar` (four lanes with every deadline down the left), `light` (the four lanes,
+Kept as branches: `date-boxes` (one light list with a date box on each row and all its deadlines as steps, live
+until 2026-12-25), `sidebar` (four lanes with every deadline down the left), `light` (the four lanes,
 live until 2026-12-23), `lanes` (the same, dark) and `ledger` (a sortable table).
 
 `/privacy/` and `/support/` must keep their addresses: the App Store listing uses them.

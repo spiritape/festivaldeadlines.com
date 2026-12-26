@@ -17,7 +17,7 @@ const features: [string, boolean][] = [
   ['Home and Lock Screen widgets', false], ['A record of where you’ve submitted', false],
 ];
 ---
-<Page title="About us: Festival Deadlines" description="How the Festival Deadlines list is chosen and kept current, and what the website and the iPhone app each do.">
+<Page name="About us" title="About us: Festival Deadlines" description="How the Festival Deadlines list is chosen and kept current, and what the website and the iPhone app each do.">
   <div class="about">
     <section class="us">
       <div>
@@ -56,14 +56,13 @@ const features: [string, boolean][] = [
   h1 { font-size: clamp(36px, 4vw, 50px); letter-spacing: -.035em } h2 { font-size: 25px; line-height: 1.15 }
   p { margin: 12px 0 0; max-width: 66ch } .us p { color: var(--dim) } .us .tagline { color: var(--ink); font-size: 20px; line-height: 1.3 }
   .us img { display: block; width: 200px; height: auto; margin: 20px auto }
-  .figures { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 24px; margin: 0; padding: 16px 0 0; border-top: 1px solid var(--bar); color: var(--dim); font-size: 15px; line-height: 1.3 }
-  .figures b { display: block; font-size: 38px; line-height: 1.1; letter-spacing: -.03em; color: var(--hot); font-variant-numeric: tabular-nums }
+  .figures { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 24px; margin: 0; padding: 16px 0 0; border-top: 1px solid var(--line); color: var(--dim); font-size: 15px; line-height: 1.3 }
+  .figures b { display: block; font-size: 38px; line-height: 1.1; letter-spacing: -.03em; color: var(--gold); font-variant-numeric: tabular-nums }
   table { width: 100%; margin-top: 14px; border-spacing: 0; font-size: 15px; line-height: 1.3 }
-  th, td { padding: 8px 4px; border-top: 1px solid var(--line); font-weight: 500 } thead th { border: 0; border-bottom: 1px solid var(--bar); font-weight: 650; vertical-align: bottom }
+  th, td { padding: 8px 4px; border-top: 1px solid var(--line); font-weight: 500 } thead th { border: 0; border-bottom: 1px solid var(--line); font-weight: 650; vertical-align: bottom }
   th:first-child { text-align: left; padding-left: 0 } td, thead th + th { text-align: center; width: 21% }
-  .yes { color: var(--hot); font-weight: 650 } .no { color: var(--dim) }
-  .back { display: inline-flex; align-items: center; min-height: 46px; margin-top: 10px; padding: 0 20px; border-radius: 14px; background: var(--go); color: var(--go-ink); font-weight: 650; text-decoration: none }
-  :global(.foot) { --wide: max(20px, calc((100vw - 1280px) / 2)) }
+  .yes { color: var(--gold); font-weight: 650 } .no { color: var(--dim) }
+  .back { display: inline-flex; align-items: center; min-height: 46px; margin-top: 10px; padding: 0 20px; border-radius: 23px; background: var(--gold); color: var(--on-gold); font-weight: 650; text-decoration: none }
   @media (max-width: 960px) {
     .about { grid-template-columns: repeat(2, minmax(0, 1fr)) }
     .us { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 24px; align-items: center }

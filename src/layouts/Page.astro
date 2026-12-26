@@ -1,10 +1,10 @@
 ---
 import '@fontsource-variable/hanken-grotesk';
-import Brand from '../components/Brand.astro';
-import ThemeButton from '../components/ThemeButton';
+import Icon from '../components/Icon';
 import '../styles/site.css';
-interface Props { title: string; description: string; index?: boolean; bar?: boolean }
-const { title, description, index = true, bar = true } = Astro.props;
+/** `name` heads the page's own bar, as a screen's title does in the app; the home page draws its own. */
+interface Props { title: string; description: string; index?: boolean; name?: string }
+const { title, description, index = true, name } = Astro.props;
 const url = new URL(Astro.url.pathname, Astro.site);
 ---
 <!doctype html>
@@ -19,24 +19,38 @@ const url = new URL(Astro.url.pathname, Astro.site);
   <meta property="og:description" content={description}>
   <meta property="og:url" content={url}>
   <meta property="og:site_name" content="Festival Deadlines">
-  <meta name="theme-color" content="#ededed">
+  <meta name="theme-color" content="#10111f">
   <script is:inline>
-    // Light unless the visitor has switched. Here, before anything is drawn, so a dark page never flashes white.
+    // Dark until the visitor picks, as the app is. Here, before anything is drawn, so a light page never flashes dark.
     (() => {
-      const root = document.documentElement;
-      const show = (dark) => {
-        if (dark) root.dataset.theme = 'dark'; else delete root.dataset.theme;
-        document.querySelector('meta[name=theme-color]').content = dark ? '#131514' : '#ededed';
+      const root = document.documentElement, day = matchMedia('(prefers-color-scheme: light)');
+      const kept = () => { try { return localStorage.getItem('theme') ?? 'dark'; } catch { return root.dataset.look ?? 'dark'; } };
+      const show = () => {
+        const look = kept(), light = look === 'light' || (look === 'system' && day.matches);
+        root.dataset.look = look;
+        root.dataset.theme = light ? 'light' : 'dark';
+        document.querySelector('meta[name=theme-color]').content = light ? '#f2f2f7' : '#10111f';
+        for (const r of document.querySelectorAll('[name=look]')) r.checked = r.value === look;
       };
-      const kept = () => { try { return localStorage.getItem('theme') === 'dark'; } catch { return root.dataset.theme === 'dark'; } };
-      show(kept());
-      addEventListener('pageshow', () => show(kept())); // Back may bring up a page from before the switch
-      addEventListener('storage', () => show(kept())); // and another tab may have switched
+      show();
+      day.addEventListener('change', show);
+      addEventListener('DOMContentLoaded', show);
+      addEventListener('pageshow', show); // Back may bring up a page from before the change
+      addEventListener('storage', show); // and another tab may have made it
+      addEventListener('change', (e) => {
+        if (e.target.name !== 'look') return;
+        try { localStorage.setItem('theme', e.target.value); } catch { root.dataset.look = e.target.value; }
+        show();
+      });
       addEventListener('click', (e) => {
-        if (!e.target.closest?.('.theme')) return;
-        const dark = root.dataset.theme !== 'dark';
-        try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch { /* it lasts for this page */ }
-        show(dark);
+        const settings = document.getElementById('settings');
+        if (e.target.closest?.('[data-settings]')) settings.showModal();
+        else if (e.target === settings || e.target.closest?.('[data-close]')) settings.close();
+        // Back to the list as it was left, when that is where the visitor came from.
+        const back = e.target.closest?.('[data-back]');
+        if (!back || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        let from; try { from = new URL(document.referrer); } catch { return; }
+        if (from.origin === location.origin && from.pathname === '/' && history.length > 1) { e.preventDefault(); history.back(); }
       });
     })();
   </script>
@@ -45,12 +59,34 @@ const url = new URL(Astro.url.pathname, Astro.site);
   <slot name="head" />
 </head>
 <body>
-  {bar && <header class="top"><Brand /><div class="tools"><a class="all" href="/"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6" /></svg><span>All<span class="rest"> festivals</span></span></a><ThemeButton /></div></header>}
+  {name && <header class="over solo"><div class="bar">
+    <a class="round glass" href="/" data-back aria-label="All festivals"><Icon name="back" /></a>
+    <p class="title">{name}</p>
+    <button class="round glass" aria-label="Settings" data-settings><Icon name="gear" /></button>
+  </div></header>}
   <main><slot /></main>
   <footer class="foot">
     <p><b>The only list of festivals you actually need.</b> Dates and fees change. Check the festival’s own page before you submit.
       Festival names and logos belong to the festivals; none of them runs or endorses this site.</p>
     <nav><a href="/">All festivals</a><a href="/about/">About us</a><a href="/support/">Support</a><a href="/privacy/">Privacy</a></nav>
   </footer>
+  <dialog id="settings" class="sheet" aria-label="Settings">
+    <div>
+      <header><span></span><h2>Settings</h2><button class="glass done" data-close>Done</button></header>
+      <div class="emblem"><i class="laurel"></i><b>Festival Deadlines</b></div>
+      <h3>View</h3>
+      <div class="card"><fieldset class="segments"><legend class="hide">Appearance</legend>
+        {[['system', 'System'], ['light', 'Light'], ['dark', 'Dark']].map(([value, label]) =>
+          <label><input type="radio" name="look" value={value} checked={value === 'dark'}><span>{label}</span></label>)}
+      </fieldset></div>
+      <ul class="card menu">
+        <li><a href="/about/"><Icon name="about" />About us</a></li>
+        <li><a href="/privacy/"><Icon name="lock" />Privacy</a></li>
+        <li><a href="/support/"><Icon name="mail" />Support</a></li>
+      </ul>
+      <p class="fine">Festival Deadlines collects nothing. The watchlist, reminders, widgets and a record of where you’ve
+        submitted are in the iPhone app, coming soon.</p>
+    </div>
+  </dialog>
 </body>
 </html>

@@ -192,6 +192,24 @@ export function wheelMonths(listed: string[], today: Day): string[] {
   return keys;
 }
 
+// ---------- One festival's card
+
+const byClose = (a: Deadline, b: Deadline) =>
+  a.closes.to.localeCompare(b.closes.to) || a.closes.from.localeCompare(b.closes.from);
+/** An Edition's Deadlines, soonest first, those known only to the month included. */
+export const deadlinesOf = (ds: Deadline[], festival: string, cycle: number) =>
+  ds.filter((d) => d.festival === festival && d.cycle === cycle).sort(byClose);
+
+/** The Edition a festival's card opens at: its soonest Deadline's still open, else its latest
+ *  Deadline's, else its latest Edition. None when only its name is on record. */
+export function opening(feed: Feed, festival: string, today: Day): number | undefined {
+  const all = feed.deadlines.filter((d) => d.festival === festival).sort(byClose);
+  const d = all.find((x) => x.closes.to >= today) ?? all.at(-1);
+  if (d) return d.cycle;
+  const cycles = feed.editions.filter((e) => e.festival === festival).map((e) => e.cycle);
+  return cycles.length ? Math.max(...cycles) : undefined;
+}
+
 // ---------- Wording
 
 const fmt = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('en-US', { ...o, timeZone: 'UTC' });
@@ -273,6 +291,11 @@ export function undatedText(u: Undated): string {
   }
   return 'No dates on record yet';
 }
+
+/** A card's Deadlines, when it has none. */
+export const noDeadline = (f: Festival) =>
+  ({ rolling: 'Rolling: it takes submissions any time.', none: 'No public call for entries.' } as Record<string, string>)[f.entry]
+  ?? 'No deadlines on record yet.';
 
 export function editionTitle(cycle: number, ordinal?: number): string {
   if (!ordinal) return `${cycle} edition`;
