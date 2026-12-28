@@ -2,10 +2,10 @@ import { useDeferredValue, useEffect, useMemo, useRef, useState, type KeyboardEv
 import {
   CATEGORIES, PAST_DAYS, byDeadline, byEvent, dayShort, deck, detail, isFiltering, localToday, matches, monthTitle,
   noFilters, place, runs, shorthand, summary, undatedText, urgency, wheelMonths,
-  type Day, type Deck, type Entry, type Feed, type Festival, type Filters, type Place,
+  type Day, type Deck, type Entry, type Feed, type Festival, type Filters,
 } from '../lib/rules';
 import { freshen } from '../lib/live';
-import Icon from './Icon';
+import Icon, { ChipMark, type ChipIcon } from './Icon';
 import Logo from './Logo';
 import MonthWheel, { bar, type Stop } from './MonthWheel';
 
@@ -238,21 +238,23 @@ export default function Browse({ feed, children }: { feed: Feed; children?: Reac
 }
 
 function Chips({ chosen: { filters, maxFee }, change, setFee }: { chosen: Chosen; change: (f: Partial<Filters>) => void; setFee: (x?: number) => void }) {
-  const chip = (name: string, on: boolean, set: () => void) => <button key={name} className="chip glass" aria-pressed={on} onClick={set}>{name}</button>;
+  const chip = (icon: ChipIcon, name: string, on: boolean, set: () => void) => <button key={name} className="chip glass" aria-pressed={on} onClick={set}><ChipMark name={icon} />{name}</button>;
   return (
     <div className="chips">
       {CATEGORIES.map((c) => {
         const on = filters.categories.includes(c);
-        return chip(CATEGORY_NAMES[c], on, () => change({ categories: on ? filters.categories.filter((x) => x !== c) : [...filters.categories, c] }));
+        return chip(c, CATEGORY_NAMES[c], on, () => change({ categories: on ? filters.categories.filter((x) => x !== c) : [...filters.categories, c] }));
       })}
-      {([['us', 'United States'], ['international', 'International']] as [Place, string][]).map(([p, name]) =>
-        chip(name, filters.place === p, () => change({ place: filters.place === p ? 'anywhere' : p })))}
-      {LISTS.map(([k, name]) => chip(name, filters[k], () => change({ [k]: !filters[k] })))}
-      <select className={maxFee === undefined ? 'chip glass' : 'chip glass on'} aria-label="Highest entry fee" value={maxFee ?? ''}
-        onChange={(e) => setFee(e.target.value ? Number(e.target.value) : undefined)}>
-        <option value="">Any fee</option>
-        {FEES.map((x) => <option key={x} value={x}>{x ? `Fee up to ${x}` : 'Free to enter'}</option>)}
-      </select>
+      {([['us', 'United States'], ['international', 'International']] as ['us' | 'international', string][]).map(([p, name]) =>
+        chip(p, name, filters.place === p, () => change({ place: filters.place === p ? 'anywhere' : p })))}
+      {LISTS.map(([k, name]) => chip(k, name, filters[k], () => change({ [k]: !filters[k] })))}
+      <span className="fee"><ChipMark name="fee" />
+        <select className={maxFee === undefined ? 'chip glass' : 'chip glass on'} aria-label="Highest entry fee" value={maxFee ?? ''}
+          onChange={(e) => setFee(e.target.value ? Number(e.target.value) : undefined)}>
+          <option value="">Any fee</option>
+          {FEES.map((x) => <option key={x} value={x}>{x ? `Fee up to ${x}` : 'Free to enter'}</option>)}
+        </select>
+      </span>
     </div>
   );
 }

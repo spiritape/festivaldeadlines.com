@@ -78,8 +78,10 @@ p.title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
 
 /* ---------- Filters: every one an equal capsule, gold while it narrows */
 .chips { display: flex; flex-wrap: wrap; gap: 9px }
-.chip { height: 36px; padding: 0 14px; border: 0; border-radius: 18px; font-size: 15px; font-weight: 500; white-space: nowrap } .chip:is([aria-pressed=true], .on) { background: var(--gold); color: var(--on-gold) }
-select.chip { appearance: none; padding-right: 30px; cursor: pointer; background-image: linear-gradient(45deg, #0000 50%, currentColor 50%), linear-gradient(-45deg, #0000 50%, currentColor 50%); background-size: 5px 5px; background-position: right 17px top 16px, right 12px top 16px; background-repeat: no-repeat } .chip option { background: var(--card); color: var(--ink) }
+.chip { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 13px 0 11px; border: 0; border-radius: 18px; font-size: 15px; font-weight: 500; white-space: nowrap } .chip:is([aria-pressed=true], .on) { background: var(--gold); color: var(--on-gold) }
+.chips .icon { width: 17px; height: 17px; stroke-width: 1.6; color: var(--gold) } .chips .icon.solid { width: 8px; height: 16px; margin-inline: 2px 1px; fill: currentColor; stroke: none } .chip[aria-pressed=true] .icon { color: inherit }
+.fee { position: relative; display: inline-flex } .fee .icon { position: absolute; z-index: 1; left: 11px; top: 50%; translate: 0 -50%; pointer-events: none } .fee:has(.on) .icon { color: var(--on-gold) }
+select.chip { display: block; appearance: none; padding: 0 30px 0 34px; cursor: pointer; background-image: linear-gradient(45deg, #0000 50%, currentColor 50%), linear-gradient(-45deg, #0000 50%, currentColor 50%); background-size: 5px 5px; background-position: right 17px top 16px, right 12px top 16px; background-repeat: no-repeat } .chip option { background: var(--card); color: var(--ink) }
 .showing { margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 15px } .showing .fine { margin-top: 8px }
 
 /* ---------- Sheets, for Filters and Settings */
@@ -120,7 +122,7 @@ main:has(.home) + .foot { margin-top: 32px; padding-bottom: 140px }
   .brand { text-align: center } .rail .brand .ring { width: 210px; margin: 0 auto } .brand b { display: block; margin-top: 6px; font-size: 22px; font-weight: 700; letter-spacing: -.02em } .brand span { display: block; font-size: 13px; color: var(--dim) }
   .foot-bar { position: static; translate: none; width: auto; margin-top: 18px } .rail .search kbd { display: block } .search:focus-within kbd { visibility: hidden }
   .filters { margin-top: 22px } .filters header { display: flex; justify-content: space-between; align-items: center; min-height: 32px; margin-bottom: 6px } .filters h2 { font-size: 17px } .filters header button { color: var(--gold); min-height: 32px }
-  .filters .chips { gap: 7px } .filters .chip { height: 33px; padding-inline: 12px; font-size: 14px } .filters select.chip { padding-right: 28px; background-position: right 15px top 14px, right 10px top 14px } .filters .showing { margin-top: 16px; font-size: 14px } .filters .fine { font-size: 12px }
+  .filters .chips { gap: 7px } .filters .chip { height: 33px; gap: 5px; padding-inline: 9px 11px; font-size: 14px } .filters .fee .icon { left: 9px } .filters select.chip { padding-inline: 31px 28px; background-position: right 15px top 14px, right 10px top 14px } .filters .showing { margin-top: 16px; font-size: 14px } .filters .fine { font-size: 12px }
   .row.on { background: var(--pressed) } .beside { padding-top: 76px } .own { padding: 14px 16px; font-size: 13px; color: var(--dim) }
   .sheet { margin: auto; border-radius: 30px }
   main:has(.home) + .foot { padding-bottom: 32px }
