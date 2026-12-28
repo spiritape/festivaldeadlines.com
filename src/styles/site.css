@@ -39,13 +39,14 @@ p.title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
 
 /* ---------- The month wheel: chips on a rule, turning under a fixed gold needle. A notch is 84px here and in MonthWheel.tsx. */
 .wheel { position: relative; height: 62px; overflow: hidden; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; mask: linear-gradient(90deg, #0000, #000 36px calc(100% - 36px), #0000) }
-.wheel:active { cursor: grabbing } .wheel:focus-visible { outline-offset: -3px; border-radius: 10px }
+.notch b { cursor: pointer } .wheel:active, .wheel:active .notch b { cursor: grabbing } .wheel:focus-visible { outline-offset: -3px; border-radius: 10px }
 .wheel::before { content: ''; position: absolute; inset: 14px 0 auto; height: 1px; background: var(--line) }
 .wheel::after { content: ''; position: absolute; top: 0; left: calc(50% - 5px); border: 5px solid transparent; border-top: 8px solid var(--gold) }
 .ribbon { position: absolute; left: 50%; display: flex; transform: translateX(calc(-42px - var(--pos) * 84px)); will-change: transform }
 .notch { position: relative; flex: none; width: 84px; padding: 21px 4px 0 }
 .notch::before { content: ''; position: absolute; top: 11px; left: 41px; width: 2px; height: 7px; border-radius: 1px; background: var(--line) }
 .notch b { display: block; height: 30px; border: 1px solid var(--line); border-radius: 15px; background: var(--card); text-align: center; font-size: 14px; line-height: 28px; white-space: nowrap }
+@media (hover: hover) { .notch:hover b { border-color: var(--gold) } }
 .on::before { background: var(--gold) } .notch.on b { background: var(--gold); border-color: var(--gold); color: var(--on-gold) }
 .notch.empty b { background: none; border-style: dashed; color: var(--dim) }
 .notch.past b { margin-left: -64px; background: var(--pressed); border-color: transparent; color: var(--dim) } .notch.past.on b { background: var(--dim); color: var(--bg) }

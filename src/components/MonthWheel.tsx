@@ -10,6 +10,7 @@ import { click, prepare, ready } from '../lib/click';
 export type Stop = { id: string; title: string; n: number; kind?: 'past' | 'none' };
 
 const NOTCH = 84; // a chip and its gap, as in site.css
+const SLACK = 24; // px: a hand this unsteady is still pressing, and a list this far off its month is still on it
 const REACH = 3; // how many months a flick may coast past where it was let go
 
 /** Past either end the ribbon gives like a rubber band: the further, the less. */
@@ -48,7 +49,7 @@ export default function MonthWheel({ stops, over, pastOpen, openPast }: {
   const ribbon = useRef<HTMLDivElement>(null);
   // Where the ribbon stands and how fast it turns, in months; the month it rests on, or is on its way to.
   const w = useRef({ pos: first, speed: 0, resting: first, shown: first, frame: 0, loud: false }).current;
-  const drag = useRef<{ x: number; from: number; far: number; path: { x: number; t: number }[] } | null>(null);
+  const drag = useRef<{ x: number; from: number; far: number; on: number; path: { x: number; t: number }[] } | null>(null);
   const gliding = useRef(0);
 
   const draw = useCallback(() => {
@@ -94,7 +95,7 @@ export default function MonthWheel({ stops, over, pastOpen, openPast }: {
     for (const e of presses) addEventListener(e, heard, true);
     // Making the sound takes a moment, which would show as a hitch if it came mid-turn.
     const early = setTimeout(prepare, 1200);
-    return () => { clearTimeout(early); cancelAnimationFrame(w.frame); for (const e of presses) removeEventListener(e, heard, true); };
+    return () => { clearTimeout(early); cancelAnimationFrame(w.frame); cancelAnimationFrame(gliding.current); for (const e of presses) removeEventListener(e, heard, true); };
   }, [w]);
 
   const follow = useCallback(() => {
@@ -103,27 +104,19 @@ export default function MonthWheel({ stops, over, pastOpen, openPast }: {
     const listed = stops.map((s, i) => [s, i] as const).filter(([s]) => s.n > 0 && (s.kind !== 'past' || pastOpen));
     if (!listed.length) return;
     const ys = marks(listed.map(([s]) => s.id), bar(over));
-    const i = listed[Math.max(0, ys.findLastIndex((y) => y <= scrollY + 2))][1];
+    const i = listed[Math.max(0, ys.findLastIndex((y) => y <= scrollY + SLACK))][1];
     if (i !== w.resting) rest(i);
   }, [stops, pastOpen, over, rest, w]);
   useEffect(() => {
     let frame = 0;
     const soon = () => { frame ||= requestAnimationFrame(() => { frame = 0; follow(); }); };
-    const stop = () => { cancelAnimationFrame(gliding.current); gliding.current = 0; };
     soon();
     addEventListener('scroll', soon, { passive: true });
-    // The reader's own hand on the page ends a glide.
-    addEventListener('wheel', stop, { passive: true });
-    addEventListener('touchstart', stop, { passive: true });
-    addEventListener('keydown', stop, true);
     // The list's height settles as its rows come on screen, moving the months under a still page.
     const settled = new ResizeObserver(soon);
     settled.observe(over.current!.parentElement!);
     addEventListener('resize', soon);
-    return () => { cancelAnimationFrame(frame); stop(); settled.disconnect();
-      removeEventListener('scroll', soon); removeEventListener('resize', soon);
-      removeEventListener('wheel', stop); removeEventListener('touchstart', stop); removeEventListener('keydown', stop, true);
-    };
+    return () => { cancelAnimationFrame(frame); settled.disconnect(); removeEventListener('scroll', soon); removeEventListener('resize', soon); };
   }, [follow, over]);
 
   /** Takes the list to a month, at once, while the ribbon is still springing into place. */
@@ -132,19 +125,31 @@ export default function MonthWheel({ stops, over, pastOpen, openPast }: {
     if (s.kind === 'past') openPast();
     cancelAnimationFrame(gliding.current);
     const ids = stops.filter((x) => x.n > 0).map((x) => x.id), k = ids.indexOf(s.id);
-    let still = 0;
+    // A stray scroll in the moment it takes, from the hand that pressed the mouse, doesn't undo it.
+    let still = 0, left = 30;
     // The mark is measured anew each frame: rows take their real height only once on screen.
     const arrive = () => {
       const to = Math.ceil(marks(ids, bar(over))[k]);
       still = Math.abs(scrollY - to) < 1 ? still + 1 : 0;
       if (!still) scrollTo({ top: to, behavior: 'instant' });
-      gliding.current = still < 3 ? requestAnimationFrame(arrive) : 0;
+      gliding.current = still < 3 && left-- ? requestAnimationFrame(arrive) : 0;
     };
     gliding.current = requestAnimationFrame(arrive);
   };
   /** The nearest month with something listed, looking the way the reader was heading first. */
   const filled = (want: number, heading: number): number | undefined => {
     const i = Math.min(end, Math.max(0, want));
+    // Sent to an empty month whose nearest neighbor is the one it is on, it goes on past the empty ones:
+    // every press and every turn takes it somewhere.
+    if (i !== w.resting && !stops[i].n) {
+      const to = near(i, heading);
+      if (to !== w.resting) return to;
+      for (let j = i; j >= 0 && j <= end; j += heading) if (stops[j].n) return j;
+      return to;
+    }
+    return near(i, heading);
+  };
+  const near = (i: number, heading: number): number | undefined => {
     for (let step = 0; step < stops.length; step++) {
       for (const j of [i + step * heading, i - step * heading]) if (stops[j]?.n) return j;
     }
@@ -163,7 +168,9 @@ export default function MonthWheel({ stops, over, pastOpen, openPast }: {
     ready();
     cancelAnimationFrame(w.frame); // a turning wheel is caught where it is
     w.speed = 0;
-    drag.current = { x: e.clientX, from: w.pos, far: 0, path: [{ x: e.clientX, t: e.timeStamp }] };
+    const t = e.currentTarget.getBoundingClientRect(), on = Math.round(w.pos + (e.clientX - t.left - t.width / 2) / NOTCH);
+    // The past's chip reaches further left than its place.
+    drag.current = { x: e.clientX, from: w.pos, far: 0, on: on === -1 && stops[0]?.kind === 'past' ? 0 : on, path: [{ x: e.clientX, t: e.timeStamp }] };
     e.currentTarget.setPointerCapture(e.pointerId);
   };
   const move = (e: PointerEvent) => {
@@ -185,24 +192,16 @@ export default function MonthWheel({ stops, over, pastOpen, openPast }: {
     if (e.type !== 'pointerup') { rest(w.resting); return; }
     ready();
     w.loud = true;
-    if (d.far < 8) {
-      const t = e.currentTarget.getBoundingClientRect();
-      const i = Math.round(w.pos + (e.clientX - t.left - t.width / 2) / NOTCH);
-      // The past's chip reaches further left than its place.
-      const to = i < 0 && i > -2 && stops[0]?.kind === 'past' ? 0 : i;
-      if (stops[to]) settle(to, to < w.resting ? -1 : 1); else rest(w.resting);
+    // Pressing a month goes there, even if the hand slid a little.
+    if (d.far < 8 || (d.far < SLACK && d.on !== w.resting && stops[d.on])) {
+      if (stops[d.on]) settle(d.on, d.on < w.resting ? -1 : 1); else rest(w.resting);
       return;
     }
     const a = d.path[0], b = d.path.at(-1)!;
     w.speed = e.timeStamp - b.t < 60 && b.t > a.t ? (-(b.x - a.x) / (b.t - a.t) / NOTCH) * 1000 : 0;
     const letGo = Math.round(w.pos), coast = Math.round(w.pos + w.speed * 0.22);
-    let want = Math.max(letGo - REACH, Math.min(letGo + REACH, coast));
-    const heading = want < w.resting ? -1 : 1;
-    // Turned away over empty months, it goes on to the next with something listed, not back where it was.
-    if (want !== w.resting && filled(want, heading) === w.resting) {
-      for (let j = want; j >= 0 && j <= end; j += heading) if (stops[j].n) { want = j; break; }
-    }
-    settle(want, heading, 0.42);
+    const want = Math.max(letGo - REACH, Math.min(letGo + REACH, coast));
+    settle(want, want < w.resting ? -1 : 1, 0.42);
   };
   const key = (e: KeyboardEvent) => {
     // The next month along with something listed, however many empty ones lie between.
