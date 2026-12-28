@@ -35,6 +35,12 @@ b { font-weight: 600 } small, .fine { font-size: 13px; color: var(--dim) }
 .round { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50% } .round.on { color: var(--gold) }
 .bar h1 { justify-self: center } .title { font-size: 17px; font-weight: 600; text-align: center }
 button.title { display: flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 8px } .title .icon { width: 20px; color: var(--gold); stroke-width: 2.2 }
+/* One word stands in front; the other waits behind it, small and out of sight: Deadlines above, Dates below. */
+.turn { position: relative; display: inline-block; white-space: nowrap }
+.turn > span { display: inline-block; transition: transform .36s cubic-bezier(.3, 1.3, .5, 1) .08s, opacity .24s .08s, visibility 0s }
+.turn > :not(.on) { position: absolute; left: 0; top: 0; visibility: hidden; opacity: 0; transform: translateY(-75%) scale(.5); transition: transform .3s ease-out, opacity .2s ease-out, visibility 0s .3s } .turn > :last-child:not(.on) { transform: translateY(75%) scale(.5) }
+@media (prefers-reduced-motion: reduce) { .turn > span.on, .turn > span:not(.on) { transition: none } }
+@media (max-width: 350px) { button.title { padding: 0 } }
 p.title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
 
 /* ---------- The month wheel: chips on a rule, turning under a fixed gold needle. A notch is 84px here and in MonthWheel.tsx. */

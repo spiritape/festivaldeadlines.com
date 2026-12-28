@@ -1,4 +1,4 @@
-import { useDeferredValue, useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
+import { useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
 import {
   CATEGORIES, PAST_DAYS, byDeadline, byEvent, dayShort, deck, detail, isFiltering, localToday, matches, monthTitle,
   noFilters, place, runs, shorthand, summary, undatedText, urgency, wheelMonths,
@@ -177,7 +177,6 @@ export default function Browse({ feed, children }: { feed: Feed; children?: Reac
       </div>
     </>
   );
-  const title = order === 'deadlines' ? 'Festival Deadlines' : 'Festival Dates';
 
   return (
     <div className="home">
@@ -206,8 +205,7 @@ export default function Browse({ feed, children }: { feed: Feed; children?: Reac
         <header className="over" ref={over}>
           <div className="bar">
             <button className={narrowed ? 'round glass sieve on' : 'round glass sieve'} aria-label={narrowed ? 'Filters, on' : 'Filters'} onClick={() => sheet.current?.showModal()}><Icon name="sliders" /></button>
-            <h1><button className="title" title={order === 'deadlines' ? 'Show festival dates' : 'Show festival deadlines'}
-              onClick={() => choose((old) => ({ ...old, order: old.order === 'deadlines' ? 'dates' : 'deadlines' }))}>{title}<Icon name="flip" /></button></h1>
+            <h1><Title order={order} flip={() => choose((old) => ({ ...old, order: old.order === 'deadlines' ? 'dates' : 'deadlines' }))} /></h1>
             <button className="round glass" aria-label="Settings" data-settings><Icon name="gear" /></button>
           </div>
           {/* A fresh wheel for each order: the two hold different months. */}
@@ -234,6 +232,31 @@ export default function Browse({ feed, children }: { feed: Feed; children?: Reac
         </div>
       </dialog>
     </div>
+  );
+}
+
+/** The title turns the year over: its last word falls back out of sight as the other comes forward. */
+function Title({ order, flip }: { order: Order; flip: () => void }) {
+  const button = useRef<HTMLButtonElement>(null), was = useRef<number[]>(undefined);
+  const lefts = () => [...button.current!.children].map((x) => x.getBoundingClientRect().left);
+  // The two words differ in width, so what stands either side of them slides to its new place.
+  useLayoutEffect(() => {
+    const from = was.current;
+    was.current = undefined;
+    if (!from || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const to = lefts();
+    [...button.current!.children].forEach((x, i) =>
+      x.animate([{ transform: `translateX(${from[i] - to[i]}px)` }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.3, .9, .3, 1)' }));
+  }, [order]);
+  return (
+    <button ref={button} className="title" title={order === 'deadlines' ? 'Show festival dates' : 'Show festival deadlines'}
+      onClick={() => { was.current = lefts(); flip(); }}>
+      <span>Festival <span className="turn">
+        {([['deadlines', 'Deadlines'], ['dates', 'Dates']] as const).map(([o, word]) =>
+          <span key={o} className={o === order ? 'on' : undefined} aria-hidden={o !== order}>{word}</span>)}
+      </span></span>
+      <Icon name="flip" />
+    </button>
   );
 }
 
