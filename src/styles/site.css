@@ -98,7 +98,8 @@ select.chip { appearance: none; padding-right: 30px; cursor: pointer; background
 /* ---------- A festival's card, on its own page and beside the list */
 .solo .bar { max-width: 720px; margin: 0 auto } .solo + main > .festival { max-width: 688px; margin: 0 auto; padding: 8px 16px 40px } .solo:has(+ main .about) .bar { max-width: 1320px; padding-inline: 20px }
 .festival > * + * { margin-top: 20px }
-.who { display: flex; align-items: center; gap: 16px; padding: 20px 18px } .who .logo { width: 64px; height: 64px; font-size: 22px } .who :is(h1, h2) { padding: 0; font-size: 20px; color: var(--ink); overflow-wrap: anywhere } .who p { margin: 3px 0 2px; font-size: 15px; color: var(--dim) } .who small { display: block }
+.who { display: flex; align-items: center; gap: 16px; padding: 20px 18px } .who .logo { width: 64px; height: 64px; font-size: 22px } .who :is(h1, h2) { padding: 0; font-size: 20px; color: var(--ink); overflow-wrap: anywhere } .who p { margin: 3px 0 2px; font-size: 15px; color: var(--dim) } .who small { display: block } .who a { text-decoration: none } .who .out { color: var(--gold) }
+@media (hover: hover) { .who:has(a:hover) h1 a, .who:has(a:hover) h2 a { text-decoration: underline } }
 .festival .fine { padding: 0 16px } .festival .card + .fine { margin-top: 8px } .festival h2 + .fine { margin: -2px 0 10px }
 .deadlines li { margin: 0 16px; padding: 12px 0 13px; font-size: 14px; line-height: 1.4 } .deadlines li + li { border-top: 1px solid var(--line) }
 .deadlines div { display: flex; justify-content: space-between; align-items: baseline; gap: 14px } .deadlines b { font-size: 15px; font-weight: 500 } .deadlines .left { flex: none; font-size: 13px; font-weight: 600; color: var(--dim) } .deadlines .now .left { color: var(--red) } .deadlines .soon .left { color: var(--orange) } .deadlines p { color: var(--dim) } .deadlines small { display: block; margin-top: 2px; overflow-wrap: anywhere }

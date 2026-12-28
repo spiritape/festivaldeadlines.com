@@ -31,6 +31,9 @@ const open = deadlines.filter((d) => d.closes.to >= today).sort((a, b) => a.clos
 const next = open.find((d) => d.closes.precision === 'day') ?? open[0];
 const show = mine(feed.events).filter((e) => e.runs && e.runs.to >= today).sort((a, b) => a.runs!.from.localeCompare(b.runs!.from))[0];
 
+// The logo and the name open the festival's own website; the arrow stays with the name's last word.
+const Mark = f.website ? 'a' : 'span';
+const cut = f.name.lastIndexOf(' ') + 1, lead = f.name.slice(0, cut), end = f.name.slice(cut);
 const where = place(f);
 const portal = portalName(f);
 const submit = f.submit ?? f.page;
@@ -56,12 +59,11 @@ const ld = show?.runs!.precision === 'day' && !show.runs!.approximate && where &
   {ld && <script slot="head" is:inline type="application/ld+json" set:html={JSON.stringify(ld).replace(/</g, '\\u003c')} />}
   <article class="festival">
     <header class="card who">
-      <span class:list={["logo", tiles.dark.includes(f.id) && "dark"]} aria-hidden="true">{initials(f.name)}{f.logo && !tiles.blank.includes(f.id) && <img class="wait" src={f.logo} alt="" referrerpolicy="no-referrer">}</span>
-      <div><h1>{f.name}</h1>{where && <p>{where}</p>}{facts.map((x) => <small>{x}</small>)}</div>
+      <Mark href={f.website} rel={f.website && "noopener"} tabindex={f.website && -1} class:list={["logo", tiles.dark.includes(f.id) && "dark"]} aria-hidden="true">{initials(f.name)}{f.logo && !tiles.blank.includes(f.id) && <img class="wait" src={f.logo} alt="" referrerpolicy="no-referrer">}</Mark>
+      <div><h1>{f.website ? <a href={f.website} rel="noopener" title="Open the festival’s website">{lead}<span class="keep">{end}<span class="out" aria-hidden="true"> ↗</span></span></a> : f.name}</h1>{where && <p>{where}</p>}{facts.map((x) => <small>{x}</small>)}</div>
     </header>
-    {(submit || f.website) && <ul class="card menu">
-      {submit && f.entry !== 'none' && submit !== f.website && <li><a class="go" href={submit} rel="noopener"><Icon name="submit" />{portal ? `Submit on ${portal}` : 'Submit'} ↗</a></li>}
-      {f.website && <li><a href={f.website} rel="noopener"><Icon name="web" />Website</a></li>}
+    {submit && f.entry !== 'none' && submit !== f.website && <ul class="card menu">
+      <li><a class="go" href={submit} rel="noopener"><Icon name="submit" />{portal ? `Submit on ${portal}` : 'Submit'} ↗</a></li>
     </ul>}
     {editions.map((e) => (
       <section>
