@@ -167,6 +167,9 @@ export default function Browse({ feed, children }: { feed: Feed; children?: Reac
 
   const narrowed = isFiltering({ ...filters, search: '' }) || maxFee !== undefined;
   const showAll = () => choose((old) => ({ ...old, filters: { ...noFilters, search: old.filters.search }, maxFee: undefined }));
+  // Holds the place of the App Store's own badge until the app is out; About us says what it will do. A
+  // computer has it under the filters, a phone beside the search.
+  const store = <a className="store" href="/about/" aria-label="iPhone app: coming soon to the App Store" title="Coming soon to the App Store"><AppStore /><b>Coming soon</b></a>;
   const picker = (
     <>
       <Chips chosen={chosen} change={change} setFee={(x) => choose((old) => ({ ...old, maxFee: x }))} />
@@ -192,12 +195,12 @@ export default function Browse({ feed, children }: { feed: Feed; children?: Reac
             {filters.search ? <button aria-label="Clear search" onClick={() => { change({ search: '' }); find.current?.focus(); }}><Icon name="clear" /></button>
               : <kbd aria-hidden="true">/</kbd>}
           </label>
-          {/* Holds the place of the App Store link until the app is out; About us says what it will do. */}
-          <a className="store" href="/about/" aria-label="iPhone app: coming soon to the App Store" title="Coming soon to the App Store"><AppStore /><b>Coming soon</b></a>
+          {store}
         </div>
         <section className="filters" aria-label="Filters">
           <header><h2>Filters</h2>{narrowed && <button onClick={showAll}>Show All</button>}</header>
           {picker}
+          {store}
         </section>
       </aside>
 

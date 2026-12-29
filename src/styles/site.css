@@ -80,7 +80,7 @@ p.title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
 .search { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px; border-radius: 22px } .search:focus-within { box-shadow: inset 0 0 0 2px var(--gold) }
 .search .icon { width: 19px; color: var(--dim) } .search input { flex: 1; height: 100%; border: 0; background: none; outline: 0 } .search input::placeholder { color: var(--dim); opacity: 1 } .search input::-webkit-search-cancel-button { display: none }
 .search button { display: grid; place-items: center; width: 44px; height: 44px; margin-right: -14px } .foot-bar .search { gap: 7px } .search kbd { display: none; font: inherit; font-size: 12px; line-height: 20px; width: 20px; text-align: center; border-radius: 5px; background: var(--bg); color: var(--dim) }
-.store { position: relative; flex: none; width: 80px; height: 44px; text-decoration: none } .store svg { display: block; width: 42px; height: 42px; margin: 0 auto }
+.store { position: relative; flex: none; width: 80px; height: 44px; text-decoration: none } .store svg { display: block; width: 42px; height: 42px; margin: 0 auto; border-radius: 23%; background: linear-gradient(#1ac8fc, #1d6ff2) }
 .store b { position: absolute; left: 50%; bottom: -10px; translate: -50%; padding: 0 7px; border-radius: 9px; background: var(--gold); color: var(--on-gold); font-size: 11px; line-height: 17px; white-space: nowrap; box-shadow: 0 0 0 2px var(--bg) }
 @media (hover: hover) { .store:hover svg { filter: brightness(1.1) } }
 
@@ -128,7 +128,7 @@ main:has(.home) + .foot { margin-top: 32px; padding-bottom: 140px }
   .rail, .beside { position: sticky; top: 0; height: 100vh; overflow-y: auto; scrollbar-width: none; padding: 16px 2px 24px }
   .year { width: 100%; max-width: none } .bar .sieve { visibility: hidden }
   .brand { text-align: center } .rail .brand .ring { width: 210px; margin: 0 auto } .brand b { display: block; margin-top: 6px; font-size: 22px; font-weight: 700; letter-spacing: -.02em } .brand span { display: block; font-size: 13px; color: var(--dim) }
-  @media (max-height: 920px) { .rail .brand .ring { width: 150px } } @media (max-height: 800px) { .rail .brand .ring { width: 100px } } /* so the filters fit under it */
+  .foot-bar .store { display: none } .filters .store { display: block; margin: 16px auto 0 }
   .foot-bar { position: static; translate: none; width: auto; margin-top: 18px } .rail .search kbd { display: block } .search:focus-within kbd { visibility: hidden }
   .filters { margin-top: 22px } .filters header { display: flex; justify-content: space-between; align-items: center; min-height: 32px; margin-bottom: 6px } .filters h2 { font-size: 17px } .filters header button { color: var(--gold); min-height: 32px }
   /* One to a line, all alike, their names in a column. */
@@ -137,4 +137,11 @@ main:has(.home) + .foot { margin-top: 32px; padding-bottom: 140px }
   .row.on { background: var(--pressed) } .beside { padding-top: 76px } .own { padding: 14px 16px; font-size: 13px; color: var(--dim) }
   .sheet { margin: auto; border-radius: 30px }
   main:has(.home) + .foot { padding-bottom: 32px }
+  /* A shorter screen draws everything in, so the panel still fits. */
+  @media (max-height: 980px) { .rail .brand .ring { width: 150px } }
+  @media (max-height: 920px) {
+    .rail { padding-block: 10px 14px } .foot-bar { margin-top: 12px } .filters { margin-top: 14px } .filters header { margin-bottom: 4px }
+    .filters .chips { gap: 5px } .filters .chip { height: 29px } .filters select.chip { background-position-y: 12px } .filters .showing { margin-top: 12px; padding-top: 10px } .filters .store { margin-top: 12px }
+  }
+  @media (max-height: 850px) { .rail .brand .ring { width: 72px } }
 }

@@ -42,8 +42,6 @@ export default function Icon({ name }: { name: keyof typeof DRAWN }) {
 export function AppStore() {
   return (
     <svg viewBox="0 0 48 48" aria-hidden="true">
-      <defs><linearGradient id="app-store" x2="0" y2="1"><stop stopColor="#1ac8fc" /><stop offset="1" stopColor="#1d6ff2" /></linearGradient></defs>
-      <rect width="48" height="48" rx="11" fill="url(#app-store)" />
       <path d="M26.7 11.5 16.6 29M14.4 32.8l-1.3 2.2M21.3 11.5l3 5.2M26.4 20.3 34.9 35M10.5 29H25.6M32.2 29h5.3" fill="none" stroke="#fff" strokeWidth="3.6" strokeLinecap="round" />
     </svg>
   );
