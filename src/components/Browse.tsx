@@ -5,7 +5,7 @@ import {
   type Day, type Deck, type Entry, type Feed, type Festival, type Filters,
 } from '../lib/rules';
 import { freshen } from '../lib/live';
-import Icon, { ChipMark, type ChipIcon } from './Icon';
+import Icon, { AppStore, ChipMark, type ChipIcon } from './Icon';
 import Logo from './Logo';
 import MonthWheel, { bar, type Stop } from './MonthWheel';
 
@@ -193,7 +193,7 @@ export default function Browse({ feed, children }: { feed: Feed; children?: Reac
               : <kbd aria-hidden="true">/</kbd>}
           </label>
           {/* Holds the place of the App Store link until the app is out; About us says what it will do. */}
-          <a className="store glass" href="/about/"><Icon name="phone" /><b>Get it in the App Store</b><small>Coming soon</small></a>
+          <a className="store" href="/about/" aria-label="iPhone app: coming soon to the App Store" title="Coming soon to the App Store"><AppStore /><b>Coming soon</b></a>
         </div>
         <section className="filters" aria-label="Filters">
           <header><h2>Filters</h2>{narrowed && <button onClick={showAll}>Show All</button>}</header>
