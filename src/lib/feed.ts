@@ -41,8 +41,9 @@ function festival(f: any): Festival {
   };
 }
 
-/** Logos a browser can load from the festival's own site but the apps can't (an SVG, or a site that
- *  refuses a plain client): the feed keeps Google's address for these, and this site uses its own. */
+/** Logos taken from another address on the festival's own site than the feed's: ones a browser can load but
+ *  the apps can't (an SVG, or a site that refuses a plain client), and larger copies of icons the feed has
+ *  only small, each compared by eye. */
 const siteLogos: Record<string, string> = websiteLogos;
 
 /** Anything but a usable web address means no link. */

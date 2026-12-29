@@ -10,7 +10,23 @@ export function freshen(root: ParentNode) {
     if (left) left.textContent = n < 0 ? '' : daysLeft(n);
   }
   for (const img of root.querySelectorAll<HTMLImageElement>('.logo img.wait')) {
-    const shown = () => img.classList.toggle('wait', img.naturalWidth < 2);
+    const shown = () => { if (img.naturalWidth > 1) { smooth(img); img.classList.remove('wait'); } };
     if (img.complete) shown(); else img.addEventListener('load', shown);
   }
+}
+
+/** Some festivals' only icon is 16 to 64 pixels wide, and turns to blocks at a card's size. This softens the
+ *  blocks away, then sharpens what is left, as it is drawn. The picture itself is never read, copied or kept
+ *  (ADR 0007), nor could it be: it is another site's. */
+function smooth(img: HTMLImageElement) {
+  const n = Math.max(img.naturalWidth, img.naturalHeight), box = img.clientWidth;
+  if (n > 64 || !box || /\.svg($|\?)/.test(img.src)) return;
+  const id = `smooth-${n}`, px = box / n; // one of its pixels, as drawn
+  if (!document.getElementById(id)) document.body.insertAdjacentHTML('beforeend', `<svg class="hide" aria-hidden="true">
+    <filter id="${id}" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="${px * 0.5}" result="soft" /><feGaussianBlur in="SourceGraphic" stdDeviation="${px * 1.1}" result="softer" />
+      <feComposite in="soft" in2="softer" operator="arithmetic" k2="2.5" k3="-1.5" />
+    </filter></svg>`);
+  img.style.filter = `url(#${id})`;
+  img.style.scale = String(1 + 1.2 / n); // its outermost edge fades, so that falls outside the tile
 }

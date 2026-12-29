@@ -25,6 +25,8 @@ festival's own page, so there is one card to keep, in `src/pages/festivals/[id].
 - **Logos load in the visitor's browser from each festival's own site**, never from here (the
   festivals repo's ADR 0007). The few addresses that are Google's icon service show initials,
   unless `src/data/website-logos.json` names one on the festival's own site that a browser can load.
+  That file also names larger copies of icons the feed has only small. Icons of 64 pixels or less are smoothed
+  on a festival's card as they are drawn (`src/lib/live.ts`).
 - **Logos are checked once a week** by `.github/workflows/logo-check.yml` (`scripts/logo_check.mjs`),
   because a festival that rebuilds its site breaks its address here. The newest result is
   `logo-check.json` on the `logo-check` release, and Micah's Festival Roster dashboard lists it.
