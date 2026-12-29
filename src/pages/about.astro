@@ -17,13 +17,13 @@ const features: [string, boolean][] = [
   ['Home and Lock Screen widgets', false], ['A record of where you’ve submitted', false],
 ];
 ---
-<Page name="About us" title="About us: Festival Deadlines" description="How the Festival Deadlines list is chosen and kept current, and what the website and the iPhone app each do.">
+<Page name="About us" title="About us: Festival Deadlines" description="Festival Deadlines is a calendar of film festivals and the dates you have to submit by, curated and maintained, and kept short enough to be useful.">
   <div class="about">
     <section class="us">
       <div>
         <h1>About us</h1>
-        <p class="tagline">The only list of festivals you actually need, and how it’s made.</p>
-        <p>Festival Deadlines is a calendar of film festivals and the dates you have to submit by, kept short enough to be useful.</p>
+        <p>I was tired of letting important deadlines go by unnoticed. Festival Deadlines is a calendar of film festivals
+          and the dates you have to submit by, curated and maintained, and kept short enough to be useful.</p>
       </div>
       <Image src={clock} alt="" width={480} />
       <ul class="figures">{figures.map(([n, what]) => <li><b>{n}</b>{what}</li>)}</ul>
@@ -32,10 +32,9 @@ const features: [string, boolean][] = [
       <h2>A list somebody chose</h2>
       <p>Every festival is here for a reason: it’s on the Academy’s or BAFTA’s qualifying lists, it’s accredited, or we
         picked it ourselves. Each is then weighed on things you can check, like those lists and how many editions it has run.</p>
-      <p>Dates come from the festivals’ own websites wherever possible, and part of the calendar is checked again every
-        day. When a festival has only announced a month, we show the month. We don’t make up a day.</p>
-      <p>Spotted a date that looks wrong? Write to <a href="mailto:hello@festivaldeadlines.com">hello@festivaldeadlines.com</a>.</p>
-      <p><a class="back" href="/">Back to the deadlines</a></p>
+      <p>Dates come from the festivals’ own websites wherever possible, and part of the calendar is checked again every day.</p>
+      <p>Spotted a date that looks wrong or have a festival to suggest we add? Write to <a href="mailto:hello@festivaldeadlines.com">hello@festivaldeadlines.com</a>.</p>
+      <p><a class="back" href="/">Back to browsing</a></p>
     </section>
     <section>
       <h2>What’s here, and what’s in the app</h2>
@@ -54,7 +53,7 @@ const features: [string, boolean][] = [
   /* Three columns, so a computer's screen holds the whole page; two on a tablet, one on a phone. */
   .about { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px clamp(28px, 3.6vw, 56px); max-width: 1320px; margin: 0 auto; padding: 28px 20px 44px }
   h1 { font-size: clamp(36px, 4vw, 50px); letter-spacing: -.035em } h2 { font-size: 25px; line-height: 1.15 }
-  p { margin: 12px 0 0; max-width: 66ch } .us p { color: var(--dim) } .us .tagline { color: var(--ink); font-size: 20px; line-height: 1.3 }
+  p { margin: 12px 0 0; max-width: 66ch } .us p { color: var(--dim) }
   .us img { display: block; width: 200px; height: auto; margin: 20px auto }
   .figures { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 24px; margin: 0; padding: 16px 0 0; border-top: 1px solid var(--line); color: var(--dim); font-size: 15px; line-height: 1.3 }
   .figures b { display: block; font-size: 38px; line-height: 1.1; letter-spacing: -.03em; color: var(--gold); font-variant-numeric: tabular-nums }
