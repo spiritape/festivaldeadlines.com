@@ -1,0 +1,102 @@
+---
+/** What only the iPhone app does, drawn as its screens draw it (the festivals repo's WatchlistView, Reminders,
+    FestivalDeadlinesWidget and SubmissionsView), so it follows the site's light and dark. The festivals are
+    made up, the same ones as in the App Store's pictures: no real festival's logo is served from here (ADR 0007 there). */
+import Icon from './Icon';
+import appIcon from '../assets/app-icon.png';
+import antler from '../assets/made-up/velvet-antler.svg?url';
+import cinder from '../assets/made-up/cinder-peak.svg?url';
+import pomelo from '../assets/made-up/pomelo.svg?url';
+import nightjar from '../assets/made-up/nightjar.svg?url';
+import lanternfish from '../assets/made-up/lanternfish.svg?url';
+import wintermoor from '../assets/made-up/wintermoor.svg?url';
+const a = { name: 'Pomelo Short Film Festival', logo: pomelo }, b = { name: 'Nightjar International Film Festival', logo: nightjar };
+const c = { name: 'Cinder Peak Film Festival', logo: cinder }, d = { name: 'Velvet Antler Film Festival', logo: antler };
+const e = { name: 'Lanternfish Film Festival', logo: lanternfish }, f = { name: 'Wintermoor Film Festival', logo: wintermoor };
+const short = (name: string) => name.replaceAll('Film Festival', 'FF').replaceAll('International', 'Int’l');
+// One Monday, March 1, throughout: reminders come only for the Watchlist, and never for what is ticked.
+const watching = [
+  { ...d, left: 'Tomorrow', due: 'now', what: 'Late · All categories' },
+  { ...c, left: 'in 4 days', due: 'soon', what: 'Regular · Documentary' },
+  { ...a, left: 'in 7 days', due: '', what: 'Regular · Short' },
+  { ...b, left: 'in 23 days', due: '', what: 'Early · Feature' },
+];
+const next = [
+  { ...d, left: 'Tomorrow', due: 'now', what: 'Late · All categories', tier: 'Late DL' },
+  { ...c, left: 'in 4 days', due: 'soon', what: 'Regular · Documentary', tier: 'Regular DL' },
+  { ...a, left: 'in 7 days', due: '', what: 'Regular · Short', tier: 'Regular DL' },
+];
+const sent = [
+  { ...e, year: 2027, what: 'Ticked Feb 26 · 2027 · closes in 5 days' },
+  { ...f, year: 2027, what: 'Ticked Feb 11 · 2027 · closed 8 days ago' },
+  { ...c, year: 2026, what: 'Ticked Mar 3 · 2026 · closed 340 days ago' },
+];
+const binoculars = 'M4 9.5 5.6 5h3.2v4.5M20 9.5 18.4 5h-3.2v4.5M8.8 9.5h6.4M6 9.5a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM18 9.5a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z';
+---
+<div class="shots" role="group" aria-label="Pictures of the iPhone app" tabindex="0">
+  <figure>
+    <div class="phone" role="img" aria-label="The Watchlist: four festivals, the soonest to close first, each with its days left.">
+      <div class="nav"><i><Icon name="back" /></i><b>Watchlist</b><i><svg class="icon" viewBox="0 0 24 24"><path d="M20 11V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h6M4 9.5h16M8 3v4M16 3v4M18 15v6M15 18h6" /></svg></i></div>
+      <small class="over">Closing ahead</small>
+      <ul>{watching.map((w) => (
+        <li><img src={w.logo} alt="" /><div><b>{short(w.name)} <svg class="watch" viewBox="0 0 24 24"><path d={binoculars} /></svg></b><small><em class={w.due}>{w.left}</em> · {w.what}</small></div></li>
+      ))}</ul>
+    </div>
+    <figcaption>Watchlist</figcaption>
+  </figure>
+  <figure>
+    <div class="phone wall" role="img" aria-label="Two reminders on the Lock Screen: one festival closes tomorrow, another in a week.">
+      <p class="clock">Monday, March 1<b>9:00</b></p>
+      <div class="note"><img src={appIcon.src} alt="" /><div><b>Closes tomorrow: {d.name}</b><small>Late · All categories · Last deadline this edition</small></div></div>
+      <div class="note"><img src={appIcon.src} alt="" /><div><b>{a.name}</b><small>Closes in a week, on Mar 8 · Regular · Short</small></div></div>
+    </div>
+    <figcaption>Reminders</figcaption>
+  </figure>
+  <figure>
+    <div class="phone wall" role="img" aria-label="Two Home Screen widgets: one lists the next three deadlines, the other shows the very next.">
+      <div class="widget">{next.map((n) => (
+        <div class="line"><img src={n.logo} alt="" /><div><b>{short(n.name)}</b><small>{n.what}</small></div><div class="end"><em class={n.due}>{n.left}</em><small>{n.tier}</small></div></div>
+      ))}</div>
+      <div class="pair">
+        <div class="widget one"><img src={d.logo} alt="" /><b>{short(d.name)}</b><em class="now">Tomorrow</em><small>Late DL</small></div>
+        <div class="apps"><span></span><span></span><span></span><img src={appIcon.src} alt="" /></div>
+      </div>
+    </div>
+    <figcaption>Widgets</figcaption>
+  </figure>
+  <figure>
+    <div class="phone" role="img" aria-label="My Submissions: three festivals ticked as submitted, each with the day it was ticked.">
+      <div class="nav"><i><Icon name="back" /></i><b>My Submissions</b><i><svg class="icon" viewBox="0 0 24 24"><path d="M8 19V5M4.5 8.5 8 5l3.5 3.5M16 5v14M12.5 15.5 16 19l3.5-3.5" /></svg></i></div>
+      <ul class="first">{sent.map((s) => (
+        <li><span class="ticked"><img src={s.logo} alt="" /><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" /><path d="m4.6 8.3 2.3 2.3 4.5-5" /></svg></span><div><b>{short(s.name)} {s.year}</b><small>{s.what}</small></div></li>
+      ))}</ul>
+    </div>
+    <figcaption>Submissions</figcaption>
+  </figure>
+</div>
+<style>
+  .shots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px }
+  figure { margin: 0 } figcaption { margin-top: 10px; text-align: center; font-size: 15px; font-weight: 600 }
+  /* The top of a phone: its foot runs off the picture. */
+  .phone { height: 286px; padding: 14px 12px 0; overflow: hidden; border: 5px solid var(--frame); border-bottom: 0; border-radius: 34px 34px 0 0; background: var(--bg); font-size: 14px; line-height: 1.25; mask: linear-gradient(#000 90%, #0000);
+    --frame: light-dark(#c9c9d2, #3d3f5c); --watch: light-dark(#1e88d9, #66c3ff) }
+  .phone b { font-weight: 600 } .phone small { display: block; margin-top: 2px; font-size: 12px; line-height: 1.3 } .phone em { font-style: normal; font-weight: 600; color: var(--ink) } .phone em.now { color: var(--red) } .phone em.soon { color: var(--orange) }
+  .phone img { display: block; flex: none; width: 34px; height: 34px; border-radius: 23% }
+  .nav { display: grid; grid-template-columns: 30px 1fr 30px; align-items: center; text-align: center } .nav i { display: grid; place-items: center; height: 30px; border-radius: 50%; background: var(--glass); box-shadow: inset 0 0 0 1px var(--rim) } .nav .icon { width: 16px; height: 16px }
+  .phone .over { margin: 12px 12px 5px } .first { margin-top: 12px }
+  ul { border-radius: 18px; background: var(--card) } li { display: flex; align-items: center; gap: 10px; padding: 8px 12px } li + li { box-shadow: inset 0 1px var(--line) }
+  .watch { width: 14px; height: 14px; vertical-align: -2px; fill: var(--watch); stroke: var(--watch); stroke-width: 1.6; stroke-linejoin: round }
+  .ticked { position: relative; flex: none } .ticked svg { position: absolute; right: -4px; bottom: -4px; width: 15px; height: 15px; fill: #34c759 } .ticked path { fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
+  .wall { background: light-dark(linear-gradient(160deg, #cfd3f2, #f3dfb6), linear-gradient(160deg, #2b2e66, #14152a 60%, #4a3b1c)) }
+  .clock { text-align: center; font-size: 13px; font-weight: 600 } .clock b { display: block; font-size: 52px; line-height: 1; font-weight: 600; letter-spacing: -.02em }
+  .note { display: flex; align-items: center; gap: 9px; margin-top: 8px; padding: 9px 11px; border-radius: 18px; background: light-dark(#ffffffd9, #2f3154e6); font-size: 13px } .note small { color: var(--ink) }
+  .widget { padding: 11px 12px; border-radius: 20px; background: light-dark(#fff, #000) } .line { display: flex; align-items: center; gap: 9px; font-size: 13px } .line + .line { margin-top: 7px } .widget .line img { width: 26px; height: 26px } .line div:nth-child(2) { flex: 1 } .line b, .line small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis } .line b { display: block } .line small, .one small { margin-top: 0; font-size: 11px } .end { flex: none; text-align: right }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px } .one { display: flex; flex-direction: column; font-size: 13px } .widget.one img { width: 26px; height: 26px; margin-bottom: 6px } .one em { font-size: 17px }
+  .apps { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; justify-items: center; align-content: start; padding-top: 2px } .apps > * { width: 42px; height: 42px; border-radius: 23% } .apps span { background: light-dark(#ffffff80, #ffffff1f) } .phone .apps img { width: 42px; height: 42px }
+  @media (max-width: 1199.9px) {
+    /* One row to swipe, so the page grows by one picture's height. */
+    .shots { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: min(286px, 78vw); gap: 14px; margin-inline: calc(-1 * var(--edge)); padding-inline: var(--edge); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: var(--edge); --edge: 20px } figure { scroll-snap-align: start }
+  }
+  @media (max-width: 1199.9px) and (hover: none) { .shots { scrollbar-width: none } }
+  @media (max-width: 700px) { .shots { --edge: 16px } }
+</style>

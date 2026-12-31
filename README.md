@@ -5,7 +5,8 @@ month wheel, turned to the festivals' own dates by the title, with search, filte
 festival. A phone gets the app's screens; a computer has the filters, the list and the card side by side.
 It also has the support and privacy pages the App Store listing links to. Browsing is free here; the watchlist,
 reminders, widgets and submission tracking are only in the paid iPhone app (Micah's choice,
-2026-12-21), so none of them belongs on this site.
+2026-12-21), so none of them belongs on this site. The About page only pictures them (`AppPreview.astro`):
+drawn in HTML after the app's own screens, with made-up festivals, so change it when those screens change.
 
 Built with Astro from the published feed, https://spiritape.github.io/festival-feed/deadlines.json.
 React runs only the home page (`Browse.tsx` and `MonthWheel.tsx`). The card beside its list is fetched from the
