@@ -5,7 +5,7 @@ import {
   type Day, type Deck, type Entry, type Feed, type Festival, type Filters,
 } from '../lib/rules';
 import { freshen } from '../lib/live';
-import Icon, { AppStore, ChipMark, type ChipIcon } from './Icon';
+import Icon, { ChipMark, type ChipIcon } from './Icon';
 import Logo from './Logo';
 import MonthWheel, { bar, type Stop } from './MonthWheel';
 
@@ -167,9 +167,6 @@ export default function Browse({ feed, children }: { feed: Feed; children?: Reac
 
   const narrowed = isFiltering({ ...filters, search: '' }) || maxFee !== undefined;
   const showAll = () => choose((old) => ({ ...old, filters: { ...noFilters, search: old.filters.search }, maxFee: undefined }));
-  // Holds the place of the App Store's own badge until the app is out; About us says what it will do. A
-  // computer has it under the filters, a phone beside the search.
-  const store = <a className="store" href="/about/" aria-label="iPhone app: coming soon to the App Store" title="Coming soon to the App Store"><AppStore /><b>Coming soon</b></a>;
   const picker = (
     <>
       <Chips chosen={chosen} change={change} setFee={(x) => choose((old) => ({ ...old, maxFee: x }))} />
@@ -195,12 +192,10 @@ export default function Browse({ feed, children }: { feed: Feed; children?: Reac
             {filters.search ? <button aria-label="Clear search" onClick={() => { change({ search: '' }); find.current?.focus(); }}><Icon name="clear" /></button>
               : <kbd aria-hidden="true">/</kbd>}
           </label>
-          {store}
         </div>
         <section className="filters" aria-label="Filters">
           <header><h2>Filters</h2>{narrowed && <button onClick={showAll}>Show All</button>}</header>
           {picker}
-          {store}
         </section>
       </aside>
 
@@ -209,7 +204,10 @@ export default function Browse({ feed, children }: { feed: Feed; children?: Reac
           <div className="bar">
             <button className={narrowed ? 'round glass sieve on' : 'round glass sieve'} aria-label={narrowed ? 'Filters, on' : 'Filters'} onClick={() => sheet.current?.showModal()}><Icon name="sliders" /></button>
             <h1><Title order={order} flip={() => choose((old) => ({ ...old, order: old.order === 'deadlines' ? 'dates' : 'deadlines' }))} /></h1>
-            <button className="round glass" aria-label="Settings" data-settings><Icon name="gear" /></button>
+            <div className="ends">
+              <a className="round glass info" href="/about/" aria-label="About us" title="About us"><Icon name="info" /></a>
+              <button className="round glass" aria-label="Settings" data-settings><Icon name="gear" /></button>
+            </div>
           </div>
           {/* A fresh wheel for each order: the two hold different months. */}
           <MonthWheel key={wanted.order} stops={stops} over={over} pastOpen={past} openPast={() => openPast(true)} />

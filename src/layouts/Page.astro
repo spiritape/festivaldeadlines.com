@@ -62,7 +62,10 @@ const url = new URL(Astro.url.pathname, Astro.site);
   {name && <header class="over solo"><div class="bar">
     <a class="round glass" href="/" data-back aria-label="All festivals"><Icon name="back" /></a>
     <p class="title">{name}</p>
-    <button class="round glass" aria-label="Settings" data-settings><Icon name="gear" /></button>
+    <div class="ends">
+      {url.pathname !== '/about/' && <a class="round glass info" href="/about/" aria-label="About us" title="About us"><Icon name="info" /></a>}
+      <button class="round glass" aria-label="Settings" data-settings><Icon name="gear" /></button>
+    </div>
   </div></header>}
   <main><slot /></main>
   <footer class="foot">

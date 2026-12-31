@@ -9,6 +9,7 @@ const DRAWN = {
   on: 'm9 5 7 7-7 7',
   submit: 'M21 3 10 14M21 3l-6.5 18L10 14 3 9.5Z',
   about: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 11v5.5M12 7.5h.01',
+  info: 'M12 10.5V18M12 6h.01', // its button is the circle
   mail: 'M4.5 5.5h15a1.5 1.5 0 0 1 1.5 1.5v10a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17V7a1.5 1.5 0 0 1 1.5-1.5ZM3.5 7l8.5 6 8.5-6',
   lock: 'M6.5 10.5h11A1.5 1.5 0 0 1 19 12v7a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 19v-7a1.5 1.5 0 0 1 1.5-1.5ZM8 10.5V7.5a4 4 0 0 1 8 0v3',
 };
@@ -36,13 +37,4 @@ export function ChipMark({ name }: { name: ChipIcon }) {
 
 export default function Icon({ name }: { name: keyof typeof DRAWN }) {
   return <svg className="icon" viewBox="0 0 24 24" aria-hidden="true"><path d={DRAWN[name]} /></svg>;
-}
-
-/** The App Store, in the manner of its icon. Apple's own badge takes this place once the app is out. */
-export function AppStore() {
-  return (
-    <svg viewBox="0 0 48 48" aria-hidden="true">
-      <path d="M26.7 11.5 16.6 29M14.4 32.8l-1.3 2.2M21.3 11.5l3 5.2M26.4 20.3 34.9 35M10.5 29H25.6M32.2 29h5.3" fill="none" stroke="#fff" strokeWidth="3.6" strokeLinecap="round" />
-    </svg>
-  );
 }
