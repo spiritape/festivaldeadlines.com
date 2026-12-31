@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it, test } from 'vitest';
-import { byDeadline, byEvent, closes, daysLeft, deadlinesOf, deck, initials, noFilters, opening, runs, shorthand, summary, undatedText, wheelMonths, type Filters } from '../src/lib/rules';
+import { byDeadline, byEvent, closes, daysLeft, deadlinesOf, deck, initials, noFilters, opening, portalName, runs, shorthand, summary, undatedText, wheelMonths, type Filters } from '../src/lib/rules';
 import { forBrowsing, parseFeed } from '../src/lib/feed';
 
 const read = (p: string) => readFileSync(new URL(p, import.meta.url), 'utf8');
@@ -26,6 +26,12 @@ test.each(['rule-cases.json', 'feed-sample.json'])('%s is the current one', (nam
 });
 
 describe('the feed sample', () => {
+  it('never names FilmFreeway, and keeps its link', () => {
+    const sundance = sample.festivals.find((f) => f.id === 'sundance')!;
+    expect(portalName(sundance)).toBeUndefined();
+    expect(sundance.submit).toContain('filmfreeway.com');
+    expect(portalName({ ...sundance, portal: 'festhome' })).toBe('Festhome');
+  });
   it('lists each festival once ahead, or as undated', () => {
     const y = byDeadline(deck(sample, '2026-09-14'), '2026-09-14');
     const ids = [...y.months.flatMap((m) => m.rows.map((r) => r.festival.id)), ...y.undated.map((u) => u.festival.id)];

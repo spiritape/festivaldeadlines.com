@@ -305,8 +305,9 @@ export function editionTitle(cycle: number, ordinal?: number): string {
 
 export const place = (f: Festival) => [f.city, f.region, f.country].filter(Boolean).join(', ');
 
+// FilmFreeway is left out on purpose: the site doesn't name it (Micah, 2026-12-30), only links to it.
 const PORTALS: Record<string, string> = {
-  filmfreeway: 'FilmFreeway', festhome: 'Festhome', eventival: 'Eventival', shortfilmdepot: 'Short Film Depot',
+  festhome: 'Festhome', eventival: 'Eventival', shortfilmdepot: 'Short Film Depot',
 };
 export const portalName = (f: Festival) => (f.portal ? PORTALS[f.portal.toLowerCase()] : undefined);
 
